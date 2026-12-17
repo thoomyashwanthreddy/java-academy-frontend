@@ -1,0 +1,1163 @@
+{
+  "groups": [
+    [
+      "foundations",
+      "01 · Design thinking and estimates",
+      "Start with requirements, interfaces, scale and measurable quality.",
+      [
+        "requirements",
+        "design-method",
+        "capacity-estimation",
+        "latency-throughput",
+        "availability-slos"
+      ]
+    ],
+    [
+      "network",
+      "02 · Traffic and connectivity",
+      "Trace requests and distribute load before adding components.",
+      [
+        "network-protocols",
+        "dns-cdn",
+        "load-balancers",
+        "api-communication",
+        "rate-limiting"
+      ]
+    ],
+    [
+      "storage",
+      "03 · Data architecture",
+      "Choose data models, correctness guarantees and distribution.",
+      [
+        "datastore-selection",
+        "distributed-data",
+        "cap-consistency",
+        "replication-failover",
+        "partitioning",
+        "database-read-model",
+        "search-ranking"
+      ]
+    ],
+    [
+      "cache",
+      "04 · Caching and performance",
+      "Optimize repeat reads and identify bottlenecks.",
+      [
+        "cache-load-balance",
+        "cache-strategies",
+        "cache-placement",
+        "performance-antipatterns"
+      ]
+    ],
+    [
+      "async",
+      "05 · Asynchronous and real-time systems",
+      "Decouple request intake, work and event delivery.",
+      [
+        "async-jobs",
+        "event-streams",
+        "real-time-design"
+      ]
+    ],
+    [
+      "reliable",
+      "06 · Reliability and distributed correctness",
+      "Handle timeouts, duplicates, partial failure and recovery.",
+      [
+        "idempotent-effects",
+        "fault-tolerance",
+        "resilience-patterns",
+        "distributed-transactions",
+        "disaster-recovery"
+      ]
+    ],
+    [
+      "architecture",
+      "07 · Maintainable software architecture",
+      "Learn HLD/LLD and Java-oriented patterns.",
+      [
+        "microservices-boundaries",
+        "modular-architecture",
+        "strategy-design",
+        "solid-composition",
+        "factory-builder",
+        "adapter-decorator"
+      ]
+    ],
+    [
+      "operations",
+      "08 · Operate and secure the system",
+      "Make systems observable, isolated and secure.",
+      [
+        "observability",
+        "security-architecture",
+        "multi-tenancy"
+      ]
+    ]
+  ],
+  "paths": [
+    [
+      "Language foundations",
+      "core-java",
+      [
+        "java-basics",
+        "java-types",
+        "control-flow",
+        "methods",
+        "oop",
+        "strings",
+        "string-pool",
+        "object-contract",
+        "overload-override",
+        "abstract-interface",
+        "immutability",
+        "exceptions",
+        "checked-unchecked",
+        "file-io",
+        "reflection-annotations"
+      ]
+    ],
+    [
+      "Collections, algorithms & JVM",
+      "core-java",
+      [
+        "collections",
+        "arraylist-linkedlist",
+        "hashset-treeset",
+        "linkedhashmap",
+        "queues-heaps",
+        "generics-type-erasure",
+        "generics-enums-records",
+        "complexity",
+        "class-loading",
+        "heap-stack-gc"
+      ]
+    ],
+    [
+      "Modern Java and functional style",
+      "modern-java",
+      [
+        "streams-lambdas",
+        "functional-interfaces",
+        "stream-laziness",
+        "stream-collectors",
+        "optional-api",
+        "parallel-streams",
+        "records-sealed",
+        "pattern-instanceof",
+        "pattern-switch",
+        "java-modules",
+        "var-text-blocks",
+        "sequenced-collections",
+        "date-time-api",
+        "java11-string-apis",
+        "java17-sealed-domain",
+        "java25-compact-source"
+      ]
+    ],
+    [
+      "Concurrency and asynchronous Java",
+      "concurrency",
+      [
+        "threads",
+        "jmm-happens-before",
+        "volatile-atomic",
+        "synchronized-lock",
+        "locks-atomics",
+        "thread-lifecycle",
+        "executor-futures",
+        "pool-sizing",
+        "completable-future",
+        "concurrent-collections",
+        "deadlocks-debugging",
+        "virtual-threads",
+        "threadlocal-context",
+        "java25-scoped-values"
+      ]
+    ],
+    [
+      "Spring & web services",
+      "spring-boot",
+      [
+        "spring-di",
+        "autoconfiguration",
+        "spring-configuration",
+        "spring-bean-lifecycle",
+        "bean-scopes",
+        "spring-aop-proxy",
+        "spring-web-mvc",
+        "spring-validation-errors",
+        "spring-security",
+        "security-filter-chain",
+        "transaction-propagation",
+        "configuration-migration",
+        "http-rest",
+        "http-method-semantics",
+        "rest-resource-design",
+        "rest-dto-contracts",
+        "rest-pagination",
+        "rest-errors",
+        "rest-idempotency",
+        "oauth-cors-csrf",
+        "api-gateway",
+        "java11-http-client"
+      ]
+    ],
+    [
+      "Persistence & data",
+      "jpa",
+      [
+        "jpa-transactions",
+        "entity-states",
+        "jpa-entity-mapping",
+        "jpa-relationships",
+        "cascades-orphans",
+        "jpa-fetching-nplusone",
+        "fetch-joins-pagination",
+        "jpa-transaction-boundaries",
+        "jpa-locking",
+        "jpa-queries",
+        "sql-relations",
+        "relational-modeling",
+        "schema-normalization",
+        "sql-querying",
+        "sql-join-windows",
+        "sql-cte",
+        "indexes-explain",
+        "index-composite",
+        "isolation-locks",
+        "mvcc",
+        "jdbc-pooling",
+        "sql-migrations"
+      ]
+    ],
+    [
+      "Messaging & distributed processing",
+      "messaging",
+      [
+        "events",
+        "kafka-partitions",
+        "kafka-ordering",
+        "consumer-groups",
+        "message-idempotency",
+        "exactly-once-boundaries",
+        "outbox-saga",
+        "retry-dlq",
+        "event-schema",
+        "stream-processing"
+      ]
+    ],
+    [
+      "Delivery and cloud",
+      "build-ci",
+      [
+        "maven-ci",
+        "maven-lifecycle",
+        "dependency-conflicts",
+        "gradle-build",
+        "ci-quality-gates",
+        "artifacts-sbom",
+        "deployment-strategies",
+        "configuration-secrets",
+        "release-rollback",
+        "docker",
+        "docker-images",
+        "container-network",
+        "kubernetes-workloads",
+        "kubernetes-deployments",
+        "kubernetes-health",
+        "kubernetes-configuration",
+        "container-security",
+        "kubernetes-rollout",
+        "aws-foundations",
+        "iam-networking",
+        "aws-compute",
+        "aws-storage",
+        "aws-database-cache",
+        "aws-messaging",
+        "aws-ha-resilience",
+        "cloud-resilience-cost",
+        "aws-observability"
+      ]
+    ],
+    [
+      "Architecture, testing & production engineering",
+      "system-design",
+      [
+        "solid-composition",
+        "factory-builder",
+        "adapter-decorator",
+        "requirements",
+        "design-method",
+        "capacity-estimation",
+        "load-balancers",
+        "cache-strategies",
+        "cap-consistency",
+        "idempotent-effects",
+        "distributed-transactions",
+        "fault-tolerance",
+        "test-observe",
+        "junit-basics",
+        "mockito-doubles",
+        "test-pyramid",
+        "integration-contract-tests",
+        "http-e2e-tests",
+        "structured-logging",
+        "metrics-slos",
+        "tracing-profiling",
+        "production-diagnostics",
+        "spring-testing",
+        "spring-actuator"
+      ]
+    ]
+  ],
+  "highGroups": [
+    [
+      "Core object model and collections",
+      "Same concepts appear in Java and collections interview preparation guides.",
+      [
+        "collections",
+        "object-contract",
+        "string-pool",
+        "arraylist-linkedlist",
+        "generics-type-erasure",
+        "immutability",
+        "overload-override"
+      ],
+      [
+        "javaQs",
+        "collQs"
+      ]
+    ],
+    [
+      "JVM & execution",
+      "Know the lifecycle, memory and diagnostic trade-offs.",
+      [
+        "java-basics",
+        "class-loading",
+        "heap-stack-gc",
+        "production-diagnostics"
+      ],
+      [
+        "javaQs",
+        "java"
+      ]
+    ],
+    [
+      "Functional Java",
+      "Explain lazy pipelines, reductions, Optional and release compatibility.",
+      [
+        "streams-lambdas",
+        "stream-laziness",
+        "parallel-streams",
+        "optional-api",
+        "functional-interfaces"
+      ],
+      [
+        "javaQs",
+        "java"
+      ]
+    ],
+    [
+      "Concurrency & thread safety",
+      "Practice precise answers about visibility, atomicity, locks and thread models.",
+      [
+        "threads",
+        "jmm-happens-before",
+        "volatile-atomic",
+        "synchronized-lock",
+        "executor-futures",
+        "completable-future",
+        "virtual-threads",
+        "deadlocks-debugging"
+      ],
+      [
+        "javaQs",
+        "concQs"
+      ]
+    ],
+    [
+      "Spring & REST",
+      "Show what the framework does and where its boundaries are.",
+      [
+        "spring-di",
+        "autoconfiguration",
+        "spring-aop-proxy",
+        "transaction-propagation",
+        "security-filter-chain",
+        "http-method-semantics",
+        "rest-idempotency"
+      ],
+      [
+        "springQs",
+        "springRef"
+      ]
+    ],
+    [
+      "Persistence and SQL",
+      "Explain entity states, query costs, transactions and index design.",
+      [
+        "entity-states",
+        "jpa-fetching-nplusone",
+        "jpa-relationships",
+        "jpa-locking",
+        "sql-join-windows",
+        "index-composite",
+        "mvcc",
+        "sql-cte"
+      ],
+      [
+        "sqlQs",
+        "hibernate"
+      ]
+    ],
+    [
+      "Systems and distributed services",
+      "Practice mechanisms, trade-offs and failure cases, not memorized buzzwords.",
+      [
+        "capacity-estimation",
+        "cap-consistency",
+        "load-balancers",
+        "cache-strategies",
+        "partitioning",
+        "event-streams",
+        "idempotent-effects",
+        "fault-tolerance",
+        "rate-limiting",
+        "distributed-transactions"
+      ],
+      [
+        "systemQs",
+        "azure"
+      ]
+    ],
+    [
+      "Algorithms and practical problem solving",
+      "Use a structured study plan and solve domain-specific practice tasks.",
+      [
+        "complexity",
+        "queues-heaps",
+        "linkedhashmap",
+        "hashset-treeset"
+      ],
+      [
+        "leet",
+        "collQs"
+      ]
+    ]
+  ],
+  "systems": [
+    {
+      "id": "checkout",
+      "name": "Reliable checkout & payments",
+      "level": "Advanced",
+      "domain": "Commerce / financial services",
+      "brief": "Create an order, authorize a payment and return a stable result even if the client retries. The payment provider may time out after applying an effect.",
+      "requirements": [
+        "No duplicate payment effect for the same logical request",
+        "Return an acknowledged or pending operation ID; support status lookup",
+        "Maintain durable order and payment state; audit transitions"
+      ],
+      "scale": "Illustrative: 50 checkout requests/s at peak; each may trigger external calls. Bound work by dependency capacity, not just replica count.",
+      "api": "POST /checkout (Idempotency-Key) · GET /orders/{id} · POST /payment-webhooks",
+      "data": "Order(id, customerId, state, version), PaymentAttempt(providerRef, key, state), IdempotencyRecord(key, fingerprint, status), Outbox(eventId, payload)",
+      "flow": [
+        [
+          "Client",
+          "Retry same key"
+        ],
+        [
+          "API",
+          "Validate + key"
+        ],
+        [
+          "Order DB",
+          "Unique / state"
+        ],
+        [
+          "Payment gateway",
+          "Provider key"
+        ],
+        [
+          "Outbox",
+          "Reconcile events"
+        ]
+      ],
+      "failure": "A provider timeout leaves the result uncertain. Persist the attempt, query the provider with a stable identity, reconcile before allowing a new charge. Local DB state alone cannot prove the remote effect.",
+      "trade": "A synchronous confirmation is easy for UX but depends on provider latency. Pending + reconciliation is more resilient but adds state and operational work.",
+      "learn": [
+        "idempotent-effects",
+        "distributed-transactions",
+        "fault-tolerance",
+        "requirements"
+      ],
+      "question": "Two replicas receive an identical retry while a provider call is still pending. What happens?",
+      "answer": "Enforce one durable operation identity, bind the key to a request fingerprint, return a pending/stored result to concurrent callers, and use the provider's compatible idempotency/reconciliation contract."
+    },
+    {
+      "id": "shortener",
+      "name": "URL redirect service",
+      "level": "Intermediate",
+      "domain": "Web platform",
+      "brief": "Create short stable links, redirect quickly and optionally expire links. Keep analytics outside the latency-critical path.",
+      "requirements": [
+        "Create and resolve unique slugs",
+        "Handle unavailable/missing links and expiration",
+        "Protect malicious inputs and keep click aggregation separate"
+      ],
+      "scale": "Illustrative: 10 million redirects/day = ~116 average RPS; model 10× peak and cache hot slugs.",
+      "api": "POST /links · GET /{slug} · DELETE /links/{slug}",
+      "data": "Link(slug PK, destination, owner, expiresAt); ClickEvent(slug, eventId, occurredAt) optional",
+      "flow": [
+        [
+          "Browser",
+          "GET slug"
+        ],
+        [
+          "Edge / LB",
+          "Route"
+        ],
+        [
+          "Service",
+          "Lookup"
+        ],
+        [
+          "Cache",
+          "Hit / miss"
+        ],
+        [
+          "DB",
+          "Authoritative link"
+        ]
+      ],
+      "failure": "Cache may contain stale expired links. Use TTL bounded by expiration and enforce delete policy; on database failure avoid pretending unknown links do not exist.",
+      "trade": "Random IDs simplify distributed generation but need uniqueness handling; sequential IDs can expose predictable patterns. Cache hot links while preserving correct expiry.",
+      "learn": [
+        "capacity-estimation",
+        "cache-strategies",
+        "load-balancers",
+        "rate-limiting"
+      ],
+      "question": "How would you handle a viral short link?",
+      "answer": "Cache the hot slug at edge/application layers within its policy, use bounded origin work, monitor hot keys and keep analytics async."
+    },
+    {
+      "id": "notification",
+      "name": "Notification delivery platform",
+      "level": "Advanced",
+      "domain": "Messaging",
+      "brief": "Accept delivery requests, queue email/SMS/push work and track status without overloading providers.",
+      "requirements": [
+        "Idempotent submissions",
+        "Provider-specific quotas and retry policy",
+        "Track delivery attempts, permanent failures and user preferences"
+      ],
+      "scale": "Illustrative: a burst of 20k messages in 1 minute; workers at 100/s drain the backlog after the spike. Include provider limits and SLA.",
+      "api": "POST /notifications · GET /notifications/{id} · provider callbacks",
+      "data": "Notification(id, channel, recipientRef, status), Attempt(id, providerStatus), Inbox(eventId), Outbox(eventId)",
+      "flow": [
+        [
+          "Caller",
+          "Request"
+        ],
+        [
+          "API",
+          "Validate prefs"
+        ],
+        [
+          "Queue",
+          "Buffer"
+        ],
+        [
+          "Worker",
+          "Limit + retry"
+        ],
+        [
+          "Provider",
+          "Send"
+        ]
+      ],
+      "failure": "Provider 429/5xx must not trigger an unlimited retry storm; DLQ exhausted work, monitor queue age and preserve user preference changes.",
+      "trade": "Async improves resilience but introduces backlog and eventual status; different channels have distinct delivery guarantees.",
+      "learn": [
+        "event-streams",
+        "async-jobs",
+        "rate-limiting",
+        "exactly-once-boundaries"
+      ],
+      "question": "Can a queue ensure exactly one delivery to an external provider?",
+      "answer": "No by itself. Use durable operation identity and external idempotency where supported; define duplicates, uncertain states and reconciliation."
+    },
+    {
+      "id": "catalog",
+      "name": "Product catalog, search & inventory",
+      "level": "Advanced",
+      "domain": "Retail",
+      "brief": "Provide a fast catalog read experience and search while maintaining accurate stock reservation boundaries.",
+      "requirements": [
+        "Browse and search catalog",
+        "Inventory reservation enforces no overselling",
+        "Search can lag within an agreed window"
+      ],
+      "scale": "Illustrative read-heavy traffic 500 reads/s vs 20 writes/s; start by validating index usage and cache hit rates.",
+      "api": "GET /products/{id} · GET /search?q= · POST /reservations",
+      "data": "Product, Inventory(sku, available, version), Reservation(id, sku, quantity, state), SearchProjection",
+      "flow": [
+        [
+          "Client",
+          "Browse / search"
+        ],
+        [
+          "Catalog API",
+          "Read"
+        ],
+        [
+          "Cache / index",
+          "Projection"
+        ],
+        [
+          "DB",
+          "Canonical model"
+        ],
+        [
+          "Reservation",
+          "Atomic stock"
+        ]
+      ],
+      "failure": "Search may display stale stock. Validate reservation against authoritative inventory and treat stale projections as hints.",
+      "trade": "Search and cache make reads fast but introduce replication and visibility delay. Keep inventory correctness at a transactional boundary.",
+      "learn": [
+        "datastore-selection",
+        "search-ranking",
+        "cache-placement",
+        "mvcc",
+        "partitioning"
+      ],
+      "question": "How do you prevent overselling with multiple service replicas?",
+      "answer": "Use a database-side conditional update or appropriate locking/version checks in a transaction; enforce constraints, handle conflicts and retry according to business rules."
+    },
+    {
+      "id": "chat",
+      "name": "Live order tracking & messaging",
+      "level": "Intermediate",
+      "domain": "Real-time systems",
+      "brief": "Deliver status updates to connected clients and recover gracefully after reconnects. Persist history separately from live transport.",
+      "requirements": [
+        "Authorized subscriptions to own order",
+        "Reconnect and catch up",
+        "Bound per-client buffers and disconnect slow consumers"
+      ],
+      "scale": "Illustrative: 10k concurrent connections and sporadic updates. Estimate connections, event fan-out and buffer limits.",
+      "api": "GET /orders/{id}/events?after=eventId (SSE) · GET /orders/{id}/status",
+      "data": "OrderEvent(orderId, seq, state, timestamp), subscription identity, durable status",
+      "flow": [
+        [
+          "Provider",
+          "Status event"
+        ],
+        [
+          "Broker",
+          "Fan-out"
+        ],
+        [
+          "Push service",
+          "Authorize"
+        ],
+        [
+          "Browser",
+          "SSE / reconnect"
+        ],
+        [
+          "History API",
+          "Catch up"
+        ]
+      ],
+      "failure": "Slow clients cannot block global delivery; bound buffer and reconnect with a durable sequence cursor.",
+      "trade": "SSE fits server-to-client status; WebSocket supports bidirectional communication but adds protocol/state considerations.",
+      "learn": [
+        "real-time-design",
+        "event-streams",
+        "security-architecture",
+        "network-protocols"
+      ],
+      "question": "What happens if the browser was disconnected during three updates?",
+      "answer": "Resume from the last seen event if history is available, deduplicate by sequence, or return a fresh state snapshot if history expired."
+    },
+    {
+      "id": "ledger",
+      "name": "Transaction ledger & reconciliation",
+      "level": "Advanced",
+      "domain": "Financial services",
+      "brief": "Ingest immutable transactions, detect duplicates, reconcile discrepancies and generate an audit report. Avoid silently mutating historical facts.",
+      "requirements": [
+        "Unique provider transaction references",
+        "Append-only or audited correction model",
+        "Deterministic reconciliation and investigation workflow"
+      ],
+      "scale": "Illustrative: 1M events/day, 30 days online + archived history; separate write throughput and report latency.",
+      "api": "POST /events · POST /reconciliation-jobs · GET /jobs/{id}",
+      "data": "LedgerEntry(id, providerRef, amount, currency), Correction(ref, reason), ReconciliationJob, discrepancy record",
+      "flow": [
+        [
+          "Events",
+          "Ingest"
+        ],
+        [
+          "Validator",
+          "Dedup"
+        ],
+        [
+          "Ledger",
+          "Durable record"
+        ],
+        [
+          "Batch",
+          "Reconcile"
+        ],
+        [
+          "Report",
+          "Audit"
+        ]
+      ],
+      "failure": "Late and duplicate events can change reconciliation outcomes. Define time windows, rerunnable jobs, corrections and source correlation.",
+      "trade": "Append-only records aid audit and replay but require storage and projection design; report generation needn't share the write path.",
+      "learn": [
+        "idempotent-effects",
+        "async-jobs",
+        "schema-normalization",
+        "database-read-model",
+        "observability"
+      ],
+      "question": "Why is a mutable cache not the source of truth for a ledger?",
+      "answer": "Eviction or loss can remove authoritative records, and cache state may be stale. Durable transactional history and controlled corrections establish integrity."
+    }
+  ],
+  "projects": [
+    {
+      "id": "expenses",
+      "title": "Expense import & reporting CLI",
+      "level": "Beginner",
+      "stack": "Java · file I/O · collections · JUnit",
+      "brief": "Read a CSV expense file, validate rows, group totals and report invalid input.",
+      "steps": [
+        [
+          "Parse input",
+          "Reject malformed rows with line numbers."
+        ],
+        [
+          "Model values",
+          "Use exact decimal money and explicit currency."
+        ],
+        [
+          "Summarize",
+          "Group by category; deterministic ordering."
+        ],
+        [
+          "Verify",
+          "Test empty, malformed and duplicate data."
+        ]
+      ],
+      "topics": [
+        "file-io",
+        "collections",
+        "checked-unchecked",
+        "junit-basics"
+      ]
+    },
+    {
+      "id": "employees",
+      "title": "Employee directory API",
+      "level": "Beginner → intermediate",
+      "stack": "Spring Boot · REST · PostgreSQL",
+      "brief": "Build a secure, paginated employee directory with validation and integration tests.",
+      "steps": [
+        [
+          "Contract",
+          "Create endpoint contracts and error cases."
+        ],
+        [
+          "Persistence",
+          "Define constraints and additive migration."
+        ],
+        [
+          "API",
+          "Implement paging, search and validation."
+        ],
+        [
+          "Security",
+          "Enforce role and resource access."
+        ],
+        [
+          "Verify",
+          "Integration tests run against PostgreSQL."
+        ]
+      ],
+      "topics": [
+        "spring-di",
+        "rest-resource-design",
+        "sql-migrations",
+        "spring-security",
+        "integration-contract-tests"
+      ]
+    },
+    {
+      "id": "payment",
+      "title": "Payment reconciliation service",
+      "level": "Intermediate",
+      "stack": "Java · Spring · JPA · SQL",
+      "brief": "Ingest payment events, prevent duplicated records, reconcile against a batch and expose audit results.",
+      "steps": [
+        [
+          "Requirements",
+          "Specify unique provider ID and error contracts."
+        ],
+        [
+          "Data model",
+          "Durable unique constraint and exact money representation."
+        ],
+        [
+          "Service",
+          "Handle duplicates and discrepancies without deleting history."
+        ],
+        [
+          "Reports",
+          "Expose job status and deterministic summary."
+        ],
+        [
+          "Verify",
+          "Test retries, malformed records and transaction rollback."
+        ]
+      ],
+      "topics": [
+        "object-contract",
+        "rest-idempotency",
+        "jpa-transaction-boundaries",
+        "sql-cte",
+        "async-jobs"
+      ],
+      "case": "ledger"
+    },
+    {
+      "id": "catalog",
+      "title": "Searchable product & inventory API",
+      "level": "Intermediate",
+      "stack": "REST · PostgreSQL · caching",
+      "brief": "Add a fast browsable catalog with authoritative stock reservation.",
+      "steps": [
+        [
+          "Schema",
+          "Product, stock and reservation ownership."
+        ],
+        [
+          "Queries",
+          "Explain query plans and stable pagination."
+        ],
+        [
+          "Inventory",
+          "Test no overselling under concurrent updates."
+        ],
+        [
+          "Caching",
+          "Set TTL and update policy; measure hit rate."
+        ],
+        [
+          "Load test",
+          "Collect latency and query metrics."
+        ]
+      ],
+      "topics": [
+        "index-composite",
+        "mvcc",
+        "cache-strategies",
+        "jpa-locking",
+        "metrics-slos"
+      ],
+      "case": "catalog"
+    },
+    {
+      "id": "events",
+      "title": "Event-driven notification service",
+      "level": "Advanced",
+      "stack": "Spring · Kafka · retries · Docker",
+      "brief": "Build an async delivery workflow with outbox, consumer deduplication and provider limits.",
+      "steps": [
+        [
+          "Contracts",
+          "Define event schema and compatibility."
+        ],
+        [
+          "Outbox",
+          "Record local state and event intent atomically."
+        ],
+        [
+          "Consumer",
+          "Enforce durable deduplication."
+        ],
+        [
+          "Reliability",
+          "Backoff, DLQ and queue lag alerts."
+        ],
+        [
+          "Deploy",
+          "Run repeatable integration and failure tests."
+        ]
+      ],
+      "topics": [
+        "outbox-saga",
+        "exactly-once-boundaries",
+        "fault-tolerance",
+        "observability",
+        "docker"
+      ],
+      "case": "notification"
+    },
+    {
+      "id": "checkout",
+      "title": "Resilient checkout platform",
+      "level": "Advanced",
+      "stack": "Spring Boot · PostgreSQL · messaging · system design",
+      "brief": "Design and implement retry-safe checkout with a simulated payment provider, reconciliation and a reliability dashboard.",
+      "steps": [
+        [
+          "HLD / LLD",
+          "Define contracts, invariants and ADR."
+        ],
+        [
+          "Order boundary",
+          "Atomic local state plus idempotency."
+        ],
+        [
+          "Provider integration",
+          "Stable external operation IDs and pending states."
+        ],
+        [
+          "Recovery",
+          "Outbox, retries and compensation policy."
+        ],
+        [
+          "Benchmark",
+          "Load, fault injection and SLO analysis."
+        ],
+        [
+          "Portfolio",
+          "Document trade-offs and demo recording."
+        ]
+      ],
+      "topics": [
+        "requirements",
+        "idempotent-effects",
+        "distributed-transactions",
+        "fault-tolerance",
+        "availability-slos"
+      ],
+      "case": "checkout"
+    }
+  ],
+  "mockModes": [
+    {
+      "id": "rapid",
+      "name": "Rapid-fire Java",
+      "duration": 10,
+      "desc": "Short oral or typed answers on Java fundamentals and code semantics.",
+      "topics": [
+        "object-contract",
+        "overload-override",
+        "string-pool",
+        "volatile-atomic",
+        "stream-laziness"
+      ]
+    },
+    {
+      "id": "deep",
+      "name": "Backend technical deep dive",
+      "duration": 30,
+      "desc": "Explain framework internals, transaction boundaries and practical trade-offs.",
+      "topics": [
+        "spring-aop-proxy",
+        "transaction-propagation",
+        "jpa-fetching-nplusone",
+        "index-composite",
+        "oauth-cors-csrf"
+      ]
+    },
+    {
+      "id": "coding",
+      "name": "Coding interview",
+      "duration": 40,
+      "desc": "Reason about approach, constraints, tests and complexity. Open original code practice.",
+      "topics": [
+        "complexity",
+        "linkedhashmap",
+        "queues-heaps",
+        "parallel-streams"
+      ],
+      "problem": "duplicate-transactions"
+    },
+    {
+      "id": "system",
+      "name": "High-level system design",
+      "duration": 45,
+      "desc": "Clarify requirements, estimate scale, propose HLD and handle failure scenarios.",
+      "topics": [
+        "requirements",
+        "capacity-estimation",
+        "idempotent-effects",
+        "fault-tolerance",
+        "availability-slos"
+      ],
+      "case": "checkout"
+    },
+    {
+      "id": "lld",
+      "name": "Low-level design & code review",
+      "duration": 35,
+      "desc": "Walk through classes, interfaces, invariants, refactoring and safe implementation.",
+      "topics": [
+        "design-method",
+        "abstract-interface",
+        "immutability",
+        "spring-di",
+        "jpa-locking"
+      ]
+    },
+    {
+      "id": "behavior",
+      "name": "Behavioral & project walkthrough",
+      "duration": 25,
+      "desc": "Practice communicating ownership, trade-offs, incidents and evidence.",
+      "items": [
+        [
+          "Describe a difficult production defect you diagnosed.",
+          "Use Situation, Task, Action, Result; explain evidence, your contribution, verification and prevention."
+        ],
+        [
+          "Tell me about a trade-off between delivery speed and maintainability.",
+          "State constraints, alternatives, your decision, stakeholder alignment and measurable outcomes."
+        ],
+        [
+          "How did you handle a disagreement about architecture?",
+          "Describe listening, shared goals, evidence, testing alternatives, decision and follow-up."
+        ]
+      ]
+    },
+    {
+      "id": "mixed",
+      "name": "Full-loop simulation",
+      "duration": 45,
+      "desc": "A compact mixed round: Java internals, API, persistence, system design and communication.",
+      "topics": [
+        "heap-stack-gc",
+        "rest-idempotency",
+        "entity-states",
+        "cache-strategies",
+        "design-method"
+      ]
+    }
+  ],
+  "official": {
+    "java": [
+      "Dev.java tutorials",
+      "https://dev.java/learn/"
+    ],
+    "jvm": [
+      "JVM resources",
+      "https://dev.java/learn/jvm/"
+    ],
+    "threads": [
+      "Java 21 virtual threads",
+      "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html"
+    ],
+    "spring": [
+      "Spring Guides",
+      "https://spring.io/guides"
+    ],
+    "springRef": [
+      "Spring Framework reference",
+      "https://docs.spring.io/spring-framework/reference/"
+    ],
+    "postgres": [
+      "PostgreSQL documentation",
+      "https://www.postgresql.org/docs/current/"
+    ],
+    "hibernate": [
+      "Hibernate user guide",
+      "https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html"
+    ],
+    "kafka": [
+      "Apache Kafka documentation",
+      "https://kafka.apache.org/documentation/"
+    ],
+    "maven": [
+      "Apache Maven guides",
+      "https://maven.apache.org/guides/"
+    ],
+    "docker": [
+      "Docker documentation",
+      "https://docs.docker.com/"
+    ],
+    "k8s": [
+      "Kubernetes documentation",
+      "https://kubernetes.io/docs/"
+    ],
+    "aws": [
+      "AWS architecture patterns",
+      "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/"
+    ],
+    "azure": [
+      "Cloud architecture patterns",
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns"
+    ],
+    "sys": [
+      "System design roadmap",
+      "https://roadmap.sh/system-design"
+    ],
+    "javaRoad": [
+      "Java roadmap",
+      "https://roadmap.sh/java"
+    ],
+    "backend": [
+      "Backend roadmap",
+      "https://roadmap.sh/backend"
+    ],
+    "systemQs": [
+      "System design interview preparation",
+      "https://roadmap.sh/questions/system-design"
+    ],
+    "javaQs": [
+      "Java interview preparation",
+      "https://roadmap.sh/questions/java"
+    ],
+    "collQs": [
+      "Collection interview preparation",
+      "https://www.baeldung.com/java-collections-interview-questions"
+    ],
+    "concQs": [
+      "Concurrency interview preparation",
+      "https://www.baeldung.com/java-concurrency-interview-questions"
+    ],
+    "springQs": [
+      "Spring Boot interview preparation",
+      "https://roadmap.sh/questions/spring-boot"
+    ],
+    "sqlQs": [
+      "SQL interview preparation",
+      "https://roadmap.sh/questions/sql"
+    ],
+    "leet": [
+      "LeetCode interview study plan",
+      "https://leetcode.com/studyplan/top-interview-150/"
+    ],
+    "retry": [
+      "AWS retry guidance",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp03.html"
+    ],
+    "queue": [
+      "Queue load leveling",
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+    ],
+    "test": [
+      "JUnit documentation",
+      "https://junit.org/junit5/docs/current/user-guide/"
+    ]
+  }
+}
