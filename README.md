@@ -1,13 +1,9 @@
-# V5.2 release candidate
-
-Use the consolidated V5.2 run/upgrade guide distributed with the archive. Existing notes below are historical V4 context. Migration V11 and new practice bank/roadmap APIs are V5.2. Full live validation is required before public deployment.
-
-# Java Academy Frontend v4
-React 19 + Next.js, TypeScript, Monaco. Public coffee-themed homepage and registered learning workspace, dark-first/light theme and local static artwork.
-
+# Java Academy frontend v6.0.1
+Next.js/React app. Root is the approved connected history-aware academy. /workspace retains the detailed previous IDE, tests, portfolio, quizzes and account screens, requiring a verified bearer session (public opt-in portfolio exception).
 ```bash
 npm ci
 npm run typecheck
+npm run build
 npm run dev
 ```
-Open `http://localhost:3000`; default API base `http://localhost:8080/api/v1`. Set `NEXT_PUBLIC_API_BASE_URL` before build for other deployment endpoints and set the backend exact `FRONTEND_ORIGIN`. Monaco local assets are copied automatically before development or build. Use `npm run build`, `npx playwright install chromium` and `npm run test:e2e` with a disposable live backend. For full stack setup and upgrade details, consult `../docs/V4_RUN_GUIDE.md` in the consolidated distribution. AI and execution are disabled unless backend providers are configured. Challenge Monaco completions are lightweight lexical suggestions, not server-side Java language intelligence.
+Set NEXT_PUBLIC_API_BASE_URL to your public backend base ending /api/v1 (no secrets). See V6_RELEASE_AND_DEPLOYMENT.md. The runtime test expects sibling backend content fixture in the complete archive. Browser-native tests and real integration remain deployment gates.
