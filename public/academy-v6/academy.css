@@ -31,3 +31,15 @@
 .focus-layout .lesson-toolbar{top:40px} .main:focus{outline:none}
 
 .academy-monaco{height:360px;min-height:220px;resize:vertical;overflow:hidden;border:1px solid var(--line);border-radius:10px;margin:12px 0}.editor[hidden]{display:none!important}
+
+/* v6.1: Java Brew public experience. Preserve original dark/light palette. */
+.practice-counts{display:flex;gap:28px;margin:14px 0;flex-wrap:wrap}.practice-counts strong{font-size:30px;display:block;color:var(--accent)}.practice-counts small{color:var(--muted)}
+.faq{border-bottom:1px solid var(--line);padding:16px 0}.faq summary{cursor:pointer;font-weight:700}.faq p{margin-top:12px}
+.status-list .account-row{gap:12px;flex-wrap:wrap}
+.policy-side{display:block;max-height:none}
+.lesson-neighbors,.lesson-meta-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.lesson-meta-bottom{border-top:1px solid var(--line);padding-top:12px}
+.lesson-neighbors button{max-width:100%;white-space:normal;text-align:left}
+.auth-intent{margin:8px 0 14px}.pre-wrap{white-space:pre-wrap;overflow-wrap:anywhere}.footer .flex button{white-space:nowrap}
+.hero .lead{max-width:560px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:640px){.lesson-neighbors{align-items:stretch;flex-direction:column}.footer{flex-wrap:wrap}.policy-side{display:block}.practice-counts{gap:16px}.status-list .account-row{align-items:flex-start;flex-direction:column}}

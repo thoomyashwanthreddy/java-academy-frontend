@@ -12,4 +12,14 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
+      - run: npm run test:runtime
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Real browser public experience smoke
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/java-brew-frontend.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS localhost:3000 >/dev/null && break; sleep 1; done
+          curl -fsS localhost:3000 >/dev/null
+          npm run test:e2e
+      - if: failure()
+        run: cat /tmp/java-brew-frontend.log || true

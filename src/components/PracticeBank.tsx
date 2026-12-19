@@ -10,7 +10,7 @@ type Page={items:Row[];total:number;page:number;size:number};
 type Payload={desc:string;context:string;signature?:string;starter?:string;examples?:string[][];criteria?:string[]};
 type Props={token?:string;theme:string;initialVersion?:number;initialLevel?:string;initialId?:string;topicId?:string;refresh:()=>void;signIn:()=>void;openTopic?:(id:string,v:number)=>void;onSelect?:(id:string)=>void};
 const levels=["Beginner","Intermediate","Advanced"];
-const versions=[8,11,17,21,25,27];
+const versions=[8,11,17,21,25];
 const label=(s:string)=>s==="Beginner"?"Easy":s==="Intermediate"?"Medium":"Hard";
 const errorMessage=(e:unknown)=>e instanceof Error?e.message:"Request failed";
 export default function PracticeBank({token,theme,initialVersion=0,initialLevel="",initialId="",topicId="",refresh,signIn,openTopic,onSelect}:Props){

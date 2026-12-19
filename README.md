@@ -1,9 +1,11 @@
-# Java Academy frontend v6.0.1
-Next.js/React app. Root is the approved connected history-aware academy. /workspace retains the detailed previous IDE, tests, portfolio, quizzes and account screens, requiring a verified bearer session (public opt-in portfolio exception).
-```bash
+# Java Brew — frontend 6.1.0
+React / Next.js, public connected learning interface and existing full learner workspace. Repository name remains java-academy-frontend.
+
+Read [V61_RELEASE_AND_DEPLOYMENT.md](V61_RELEASE_AND_DEPLOYMENT.md) and [V61_TEST_REPORT.md](V61_TEST_REPORT.md).
+```sh
 npm ci
 npm run typecheck
+npm run test:runtime
 npm run build
-npm run dev
 ```
-Set NEXT_PUBLIC_API_BASE_URL to your public backend base ending /api/v1 (no secrets). See V6_RELEASE_AND_DEPLOYMENT.md. The runtime test expects sibling backend content fixture in the complete archive. Browser-native tests and real integration remain deployment gates.
+Run local stack from the combined project's Compose file; Vercel uses NEXT_PUBLIC_API_BASE_URL. Browser tests are `npm run test:e2e`.
