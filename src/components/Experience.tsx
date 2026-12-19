@@ -6,7 +6,7 @@ import {ArrowRight,BookOpen,BrainCircuit,Coffee,Code2,ExternalLink,Flame,Globe,L
 import {api,type Module,type Detail} from "@/lib/api";
 loader.config({paths:{vs:"/monaco/vs"}});
 const Editor=dynamic(()=>import("@monaco-editor/react"),{ssr:false,loading:()=> <p>Loading Java editor…</p>});
-const editionOrder=[21,27,25,17,11,8];
+const editionOrder=[21,25,17,11,8];
 const levels=["Beginner","Intermediate","Advanced"];
 const levelCopy=["Build confidence in syntax, data and collections.","Apply Java features to practical service and data problems.","Explore concurrency, advanced APIs and engineering constraints."];
 const art:Record<number,number>={21:0,27:3,25:3,17:1,11:2,8:1};
@@ -43,7 +43,7 @@ export function PublicCatalog({theme,toggle,onSignIn,onCourse,onPractice,token,o
  <section className="v4-section"><h2>Search the academy</h2><GlobalSearch initialVersion={version} onLesson={onLesson??((_,v)=>onCourse(v))} onProblem={onProblem??((_,v)=>onPractice(v,"All"))}/></section>
  <section className="v4-section" id="v4-pulse"><div className="section-heading"><div><h2>Java Pulse</h2><p>Source-linked engineering news, JDK releases and framework updates.</p></div></div><News items={data?.news??[]}/><h2 className="v4-subheading">Developer journal</h2><Journal/></section>
  <section className="v4-section" id="v4-community"><div className="section-heading"><div><h2>Developer commons</h2><p>Ideas, achievements, questions and original blogs, reviewed before publication.</p></div></div><CommunityFeed token={token} onSignIn={onSignIn}/></section><div id="v4-resources"><ResourceHub/></div>
- </main><footer className="v4-footer"><span>Java Academy · Independent learning platform</span><span>Free learning · no affiliation with Oracle or external providers</span></footer></div>
+ </main><footer className="v4-footer"><span>Java Brew · Independent learning platform</span><span>Free learning · no affiliation with Oracle or external providers</span></footer></div>
 }
 export function EditionSelector({value,change}:{value:number;change:(v:number)=>void}){return <div className="v4-filters" aria-label="Java edition">{editionOrder.map(v=><button key={v} aria-pressed={value===v} className={value===v?"active":""} onClick={()=>change(v)}>Java {v}</button>)}</div>}
 type SearchResults={lessons:Topic[];problems:ProblemSummary[];news:Update[];interviews:{slug:string;title:string;question:string}[]};
