@@ -1,6 +1,6 @@
 /* Cache only explicitly public static learning reference. Never cache API, auth, learner routes or personalized responses. */
-const CACHE="academy-public-v61";
-const PUBLIC=["/offline.html","/manifest.webmanifest","/academy-icon-192.png","/academy-icon-512.png"];
+const CACHE="academy-public-v63";
+const PUBLIC=["/offline.html","/academy-v6/offline-reading.json","/manifest.webmanifest","/academy-icon-192.png","/academy-icon-512.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PUBLIC)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("academy-public-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
