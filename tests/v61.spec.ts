@@ -8,7 +8,7 @@ test.beforeEach(async ({page}) => {
     const headers = {'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,PUT,DELETE,OPTIONS'};
     if (route.request().method() === 'OPTIONS') return route.fulfill({status:204,headers,body:''});
     const json = path.endsWith('/providers') ? {emailRegistration:true,google:true,github:true} :
-      path.endsWith('/public/community') ? [] : path.endsWith('/discovery') ? {updates:[]} : {};
+      path.endsWith('/public/runtimes') ? [{version:21,enabled:false,guestEnabled:false}] : path.endsWith('/public/community') ? [] : path.endsWith('/discovery') ? {updates:[]} : {};
     await route.fulfill({json,headers});
   });
 });
@@ -41,15 +41,45 @@ test('guest search and playground expected output', async ({page}) => {
   await page.locator('[data-action="example-output"]').click();
   await expect(page.locator('#execution-output')).toContainText('Your edited code was not executed');
   await page.locator('[data-action="playground-run"]').click();
-  await expect(page.locator('#auth-dialog')).toBeVisible();
+  await expect(page.locator('#execution-output')).toContainText('No code was executed');
 });
-test('future edition and trust copy, mobile viewport', async ({page}) => {
+test('released edition and trust copy, mobile viewport', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto('/#course/27');
-  await expect(page.locator('#content')).toContainText('not a published course');
+  await expect(page.locator('#content')).toContainText("What's new in Java 27");
   await expect(page.locator('#auth-dialog')).not.toBeVisible();
   await page.goto('/#policy/privacy');
   await expect(page.locator('#content')).toContainText('Accounts store identity details');
   await expect(page.locator('#content')).not.toContainText('offline simulations');
   await expect(page.getByRole('button',{name:'Java Brew home'})).toBeVisible();
+});
+
+test('Java 27 and compact narrated visuals', async ({page}) => {
+  await page.goto('/#course/27');
+  await expect(page.locator('.feature-card')).toHaveCount(9);
+  await page.goto('/#lesson/21/mockito-doubles');
+  await page.getByRole('tab',{name:'Visual explorer'}).click();
+  await expect(page.locator('.bespoke-scene .actor')).toHaveCount(3);
+  await expect(page.locator('.v62-player')).toBeVisible();
+  await expect(page.locator('.v62-caption')).toContainText('Arrange the stub');
+  await page.getByRole('button',{name:'Next step'}).click();
+  await expect(page.locator('.v62-caption')).toContainText('Invoke the service');
+  await expect(page.locator('.v62-transcript')).toBeVisible();
+});
+test('guest assessment uses server-scored feedback', async ({page}) => {
+  await page.route('**/public/knowledge-check/mockito-doubles', async route => {
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,authorization','access-control-allow-methods':'GET,POST,OPTIONS'};
+    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers,body:''});
+    if(route.request().method()==='POST'){
+      expect(route.request().postDataJSON()).toEqual({answers:[1]});
+      return route.fulfill({json:{score:100,feedback:[{correctOption:1,explanation:'A stub provides controlled responses.'}]},headers});
+    }
+    return route.fulfill({json:[{id:'fixture',prompt:'What does a stub provide?',optionA:'Production DB',optionB:'Controlled responses',optionC:'A thread',optionD:'A URL'}],headers});
+  });
+  await page.goto('/#lesson/21/mockito-doubles');
+  await page.getByRole('tab',{name:'Knowledge check'}).click();
+  await page.getByRole('button',{name:/Controlled responses/}).click();
+  await page.getByRole('button',{name:'Submit answers'}).click();
+  await expect(page.locator('.quiz-score')).toContainText('100%');
+  await expect(page.locator('.quiz-feedback')).toContainText('controlled responses');
 });
