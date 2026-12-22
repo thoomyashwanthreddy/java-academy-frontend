@@ -1,6 +1,6 @@
 {
   "name": "java-academy-frontend",
-  "version": "6.3.0",
+  "version": "7.0.1",
   "private": true,
   "scripts": {
     "dev": "next dev",

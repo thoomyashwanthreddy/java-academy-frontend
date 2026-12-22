@@ -5,12 +5,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
+      - run: python3 scripts/sync-v7-content.py --check
+      - run: python3 scripts/sync-v7-plus.py --check
+      - run: python3 scripts/package-capstones.py --check
       - run: npm run typecheck
       - run: npm run test:runtime
       - run: npm run build
@@ -23,3 +30,33 @@ jobs:
           npm run test:e2e
       - if: failure()
         run: cat /tmp/java-brew-frontend.log || true
+
+  capstones:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: orders
+          POSTGRES_USER: orders
+          POSTGRES_PASSWORD: local_order_demo
+        ports: ['5544:5432']
+        options: --health-cmd "pg_isready -U orders" --health-interval 3s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: java projects/expense-ledger/Ledger.java --test
+      - run: python3 projects/inventory-api/test.py
+      - name: Spring Boot capstone integration
+        working-directory: projects/order-platform
+        run: |
+          mvn -B package
+          java -jar target/order-platform-1.0.0.jar > /tmp/capstone.log 2>&1 &
+          python3 test.py
+      - if: failure()
+        run: cat /tmp/capstone.log || true

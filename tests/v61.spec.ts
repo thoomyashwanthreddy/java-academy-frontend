@@ -83,3 +83,41 @@ test('guest assessment uses server-scored feedback', async ({page}) => {
   await expect(page.locator('.quiz-score')).toContainText('100%');
   await expect(page.locator('.quiz-feedback')).toContainText('controlled responses');
 });
+
+test('V7 atlas, field guide and incident navigation', async ({page}) => {
+  await page.goto('/#atlas');
+  await expect(page.getByRole('heading',{name:'Engineering atlas',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'All field guides'}).click();
+  await expect(page.getByRole('heading',{name:'Engineering field guides',exact:true})).toBeVisible();
+  await page.goto('/#incident/retry');
+  await expect(page.getByRole('heading',{name:'Retry amplification',exact:true})).toBeVisible();
+  await page.locator('#v7-param-0').fill('10');
+  await page.locator('#v7-param-1').fill('3');
+  await page.locator('#v7-param-2').fill('2');
+  await page.getByRole('button',{name:'Run model'}).click();
+  await expect(page.locator('#v7-model')).toContainText('60');
+  await page.goto('/#challenge-preview/idempotent-total');
+  await expect(page.getByRole('heading',{name:'Idempotent invoice total',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Submit for grading/})).toBeVisible();
+});
+
+test('engineering map, masterclass, capstone and filtered challenges', async ({page}) => {
+  await page.goto('/#engineering-hub');
+  await expect(page.getByRole('heading',{name:'Engineering learning map'})).toBeVisible();
+  await page.getByRole('button',{name:'Runnable capstones'}).click();
+  await expect(page.getByRole('heading',{name:'Runnable engineering capstones'})).toBeVisible();
+  await page.getByRole('button',{name:/Inventory API/}).click();
+  await expect(page.getByRole('link',{name:'Download complete project (.zip)'})).toHaveAttribute('href','/projects/inventory-api.zip');
+  await expect(page.getByRole('heading',{name:'Checkpoint evidence'})).toBeVisible();
+  await page.goto('/#masterclass/http-idempotency');
+  await expect(page.getByRole('heading',{name:'Idempotency as an API contract'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Failure mode to watch'})).toBeVisible();
+  await page.goto('/#practice-new');
+  await page.locator('#verified-q').fill('cache');
+  await page.locator('#verified-level').selectOption('Advanced');
+  await expect(page.getByRole('heading',{name:'Count LRU cache misses'})).toBeVisible();
+  await page.goto('/#feedback');
+  await expect(page.getByRole('heading',{name:'Developer feedback'})).toBeVisible();
+  await page.getByRole('button',{name:'Sign in',exact:true}).last().click();
+  await expect(page.locator('#auth-dialog')).toBeVisible();
+});

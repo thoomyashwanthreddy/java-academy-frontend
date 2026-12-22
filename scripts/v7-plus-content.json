@@ -1,0 +1,607 @@
+{
+  "object-identity": {
+    "title": "Equality, identity and the domain model",
+    "topic": "object-contract",
+    "level": "Intermediate",
+    "why": "Orders often become keys in caches or sets. Identity means the same object reference; equality means the same domain value. A stable equality rule prevents duplicate business records.",
+    "mechanism": "HashMap hashes the key to find a bucket, then compares candidate keys. Equal objects must have equal hash codes; unequal objects may collide. An immutable record with value components offers a useful default, but an array component still has reference equality. Do not include mutable status in a key.",
+    "example": "record OrderKey(String tenant, long id) {}\nvar first = new OrderKey(\"acme\", 42);\nvar again = new OrderKey(\"acme\", 42);\nSystem.out.println(first.equals(again)); // true",
+    "trap": "Mutating a hashed field after insertion makes lookup unreliable. Entity identity also differs before and after generated IDs are assigned.",
+    "exercise": "Create a cache keyed by immutable tenant and order ID, then compare same IDs in different tenants.",
+    "criteria": [
+      "Equal keys retrieve the same value",
+      "Different tenant IDs do not collide semantically",
+      "Explain the difference between collision and equality"
+    ],
+    "source": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html"
+  },
+  "allocation": {
+    "title": "Heap, allocation and garbage-collection evidence",
+    "topic": "heap-stack-gc",
+    "level": "Advanced",
+    "why": "High allocation rates can increase GC frequency even when the live heap remains small. Understanding reachability helps diagnose memory and latency.",
+    "mechanism": "Each thread has stack frames for invocation state; the JVM manages heap objects. A reference in a static field, thread or collection can keep objects reachable. Generational policies optimize short-lived allocations. Collection is not deterministic and GC is not resource management. Measure heap after GC, allocation rate and pause distribution separately.",
+    "example": "java -Xlog:gc* -XX:StartFlightRecording=filename=profile.jfr,duration=60s Main",
+    "trap": "A growing heap graph does not prove a leak; compare retained objects after collection. Calling System.gc() is not a substitute for investigating roots.",
+    "exercise": "Generate objects briefly, then retain them in a list. Compare JFR recordings and explain which references hold data.",
+    "criteria": [
+      "Separate allocation rate from retained memory",
+      "Identify at least one retention root",
+      "State the limits of a one-minute sample"
+    ],
+    "source": "https://docs.oracle.com/en/java/javase/21/jfapi/"
+  },
+  "string-messages": {
+    "title": "Strings, encoding and constructing messages",
+    "topic": "strings",
+    "level": "Beginner",
+    "why": "APIs, file formats and logs exchange characters and bytes. Unicode and charset choices can corrupt real customer names if assumed.",
+    "mechanism": "String is immutable; concatenation creates new values when not optimized. Use StringBuilder within loops and explicit UTF-8 at the byte boundary. Java char is a UTF-16 code unit, not always a full Unicode character; code points are different from displayed graphemes.",
+    "example": "var name = \"Java ☕\";\nbyte[] bytes = name.getBytes(java.nio.charset.StandardCharsets.UTF_8);\nString decoded = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);",
+    "trap": "Substring indexes use code units. Never assume byte length equals displayed length or truncate arbitrary UTF-8 byte arrays.",
+    "exercise": "Round-trip an accented name and emoji, then inspect byte, char and code-point counts.",
+    "criteria": [
+      "Round-trip preserves text",
+      "Explain UTF-8 versus UTF-16 counts"
+    ],
+    "source": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+  },
+  "exception-boundaries": {
+    "title": "Exceptions and transactional failure boundaries",
+    "topic": "exceptions",
+    "level": "Intermediate",
+    "why": "Payment-like workflows need predictable failure behavior. A user-facing error should not accidentally commit partial state or leak internals.",
+    "mechanism": "Separate validation errors from infrastructure failures. Preserve the original cause when translating an exception. Use try-with-resources to close resources on normal and exceptional exits. At a Spring transaction boundary, unchecked exceptions roll back by default; checked exceptions require explicit rules when rollback is needed.",
+    "example": "try (var in = java.nio.file.Files.newBufferedReader(path)) {\n    return in.readLine();\n} catch (java.io.IOException e) {\n    throw new java.io.UncheckedIOException(\"Read failed\", e);\n}",
+    "trap": "Catching and swallowing an exception inside a transaction may permit a commit. Do not embed credentials or request bodies in exception messages.",
+    "exercise": "Introduce a failed read and confirm the caller gets a useful category without exposing raw data.",
+    "criteria": [
+      "Original cause is retained",
+      "Resource is closed",
+      "A failed write is not presented as success"
+    ],
+    "source": "https://docs.oracle.com/javase/tutorial/essential/exceptions/"
+  },
+  "stream-bounds": {
+    "title": "Streams and pipeline execution costs",
+    "topic": "stream-laziness",
+    "level": "Intermediate",
+    "why": "Filtering millions of records and collecting them all can cause memory pressure. A streaming pipeline can stop early when a bounded result is enough.",
+    "mechanism": "Intermediate operations assemble lazy transformations; a terminal operation triggers traversal. Stateful operations such as sorted may buffer all elements. Short-circuiting operations may stop early. Parallel streams split work, not necessarily improve I/O or latency; shared mutation makes outcomes fragile.",
+    "example": "var first = orders.stream()\n    .filter(o -> o.total() > 100)\n    .findFirst();",
+    "trap": "peek is not a reliable way to perform mandatory effects; the pipeline may not traverse all elements. Do not blindly parallelize a service handling blocking I/O.",
+    "exercise": "Compare filter+findFirst with sorted+findFirst and count inspected elements with a deterministic test.",
+    "criteria": [
+      "Explain lazy versus eager operations",
+      "Avoid side effects for business writes"
+    ],
+    "source": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+  },
+  "record-evolution": {
+    "title": "Records, sealed hierarchies and release migration",
+    "topic": "records-sealed",
+    "level": "Intermediate",
+    "why": "Immutable request/response types and restricted event hierarchies help express invariants without boilerplate. Java 8 systems can migrate incrementally.",
+    "mechanism": "Records became permanent in Java 16; sealed classes in 17; record patterns and pattern matching for switch in 21. Records supply component accessors and value-based default methods, not deep immutability. A sealed hierarchy restricts direct implementations so an exhaustive switch can cover known alternatives.",
+    "example": "sealed interface Outcome permits Success, Rejection {}\nrecord Success(long id) implements Outcome {}\nrecord Rejection(String reason) implements Outcome {}",
+    "trap": "Adding a permitted subtype may require exhaustiveness changes in downstream code. Do not replace JPA entities indiscriminately with records.",
+    "exercise": "Implement success and rejection payloads as Java 8 classes, then migrate to records and compare serialization contracts.",
+    "criteria": [
+      "Keep boundary JSON compatible",
+      "Compile against the intended release",
+      "Demonstrate exhaustive switch on Java 21"
+    ],
+    "source": "https://openjdk.org/jeps/441"
+  },
+  "virtual-io": {
+    "title": "Virtual threads and bounded downstream concurrency",
+    "topic": "virtual-threads",
+    "level": "Advanced",
+    "why": "A Java service may handle many waiting network calls without assigning a platform thread to each. Database connections and vendor quotas still cap effective throughput.",
+    "mechanism": "Virtual threads in Java 21 schedule application tasks onto carrier threads. Blocking I/O can suspend many virtual threads efficiently. They do not make CPU-bound work faster or remove the need for connection limits. Pinning behavior varies by JDK; investigate the deployed version and use JFR.",
+    "example": "try (var executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {\n    var result = executor.submit(() -> fetch());\n    result.get();\n}",
+    "trap": "Unlimited task submission can overload a database. Limit downstream concurrency explicitly, set timeouts, and reject or queue within a budget.",
+    "exercise": "Run tasks with a simulated 20-slot downstream semaphore; compare throughput and p95 wait under two request rates.",
+    "criteria": [
+      "Measure wait and execution separately",
+      "No more than 20 simultaneous calls",
+      "Explain CPU-bound limits"
+    ],
+    "source": "https://openjdk.org/jeps/444"
+  },
+  "safe-publication": {
+    "title": "Safe publication and the Java memory model",
+    "topic": "jmm-happens-before",
+    "level": "Advanced",
+    "why": "Multi-threaded services share configuration, caches and state. Data races may appear only under load and can produce surprising stale observations.",
+    "mechanism": "Happens-before defines visibility and ordering guarantees. Monitor release precedes subsequent acquisition; volatile writes precede later reads of the same variable. Volatile does not make a compound increment atomic. Immutable values and safe publication reduce synchronization complexity.",
+    "example": "private final java.util.concurrent.atomic.AtomicInteger count = new java.util.concurrent.atomic.AtomicInteger();\nint next() { return count.incrementAndGet(); }",
+    "trap": "A volatile int plus count++ can lose updates. Sleep or retry does not establish a happens-before relation.",
+    "exercise": "Start 8 threads making 10,000 increments; compare unsynchronized, volatile and AtomicInteger.",
+    "criteria": [
+      "Correct final total using atomic increment",
+      "Explain why one successful run proves little"
+    ],
+    "source": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html"
+  },
+  "spring-transactions": {
+    "title": "Spring proxy boundaries and rollback",
+    "topic": "spring-aop-proxy",
+    "level": "Advanced",
+    "why": "A service with two writes must either commit both or neither. Proxy-based cross-cutting behavior can fail if code bypasses the proxy.",
+    "mechanism": "Spring normally intercepts public service method calls through a proxy when configured for proxy transactions. Self-invocation bypasses that proxy. Put transactional work on a separate injected service or design an explicit transaction boundary. A read-only flag is a hint, not security.",
+    "example": "@Service class OrderWriter {\n  @Transactional public void place(Order order) {\n    orders.save(order);\n    outbox.save(eventFor(order));\n  }\n}",
+    "trap": "Do not use a remote call inside a long database transaction without reasoning about rollback and timeout; local transaction rollback cannot undo the remote effect.",
+    "exercise": "Write an integration test that throws after the first insert and verifies neither insert remains.",
+    "criteria": [
+      "Call through real Spring bean",
+      "Assert committed DB state",
+      "Explain remote side effects"
+    ],
+    "source": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html"
+  },
+  "spring-config": {
+    "title": "Configuration, secrets and deployable services",
+    "topic": "spring-configuration",
+    "level": "Intermediate",
+    "why": "The same artifact should move between local, staging and production without committing environment secrets.",
+    "mechanism": "Use typed configuration, validate needed parameters at startup, define sensible non-secret defaults, and inject secrets through deployment configuration. Distinguish application readiness from accepting a connection. Logs should contain correlation IDs and configuration categories, not raw values.",
+    "example": "@ConfigurationProperties(\"brew.runner\")\nrecord RunnerSettings(Duration timeout, int maxConcurrent) {}",
+    "trap": "A production profile should not silently fall back to a demo database or hardcoded credential. A frontend public environment variable is not a secret.",
+    "exercise": "Create two profiles with different safe timeouts and confirm missing required credentials fail clearly.",
+    "criteria": [
+      "One build artifact",
+      "No secrets in source or browser",
+      "Document required variables"
+    ],
+    "source": "https://docs.spring.io/spring-boot/reference/features/external-config.html"
+  },
+  "http-idempotency": {
+    "title": "Idempotency as an API contract",
+    "topic": "rest-idempotency",
+    "level": "Advanced",
+    "why": "Network failure can leave callers uncertain whether a request committed. Retrying an order must not create duplicates.",
+    "mechanism": "Choose a request key scoped to caller and operation. Keep a unique database constraint and a fingerprint of meaningful input. Validate a replay before reapplying the effect, persist the result atomically, and define retention. Identical retry returns the original outcome; changed payload rejects.",
+    "example": "POST /api/orders\nIdempotency-Key: order-42\nContent-Type: application/json\n\n{\"quantity\":2}",
+    "trap": "A client-generated key alone does not enforce atomicity; two in-flight requests may both pass an application-level existence check.",
+    "exercise": "Download the inventory or Spring Boot capstone. Send the same key twice; then change quantity and race requests.",
+    "criteria": [
+      "One order for identical retry",
+      "Changed payload receives 409",
+      "Stock never negative"
+    ],
+    "source": "https://www.rfc-editor.org/rfc/rfc9110"
+  },
+  "pagination-cost": {
+    "title": "Stable and scalable pagination",
+    "topic": "rest-pagination",
+    "level": "Intermediate",
+    "why": "Paged lists of records change while a user browses. Offset queries may scan skipped rows and show duplicate/missing results under concurrent updates.",
+    "mechanism": "Use a stable ordering with a unique tie-breaker. Offset pagination is simple and supports arbitrary pages; keyset pagination uses the last ordering keys to fetch the next page. Define snapshot semantics if exact repeatability matters. Validate page size and use opaque cursor encoding.",
+    "example": "SELECT id, created_at FROM orders\nWHERE (created_at, id) < (:last_time, :last_id)\nORDER BY created_at DESC, id DESC LIMIT :n;",
+    "trap": "Ordering by creation time alone is ambiguous when timestamps tie. Unbounded size can overwhelm a database and response memory.",
+    "exercise": "Insert records with identical timestamps and page using a composite cursor.",
+    "criteria": [
+      "No duplicate on a fixed dataset",
+      "Explain concurrent insert behavior",
+      "Use a bounded page size"
+    ],
+    "source": "https://www.postgresql.org/docs/current/queries-limit.html"
+  },
+  "jpa-nplusone": {
+    "title": "N+1 queries and fetch strategies",
+    "topic": "jpa-fetching-nplusone",
+    "level": "Advanced",
+    "why": "A list endpoint often loads parent rows and then triggers a lazy query per child collection, creating latency and database load.",
+    "mechanism": "JPA manages entity state inside a persistence context. Lazy access can trigger SQL; eager loading is not a universal fix. Select DTO projections or bounded batch fetching when appropriate. Fetch join a to-many relationship carefully because row multiplication interacts with paging. Inspect SQL and actual query count.",
+    "example": "SELECT new com.example.OrderSummary(o.id, c.name)\nFROM Order o JOIN o.customer c",
+    "trap": "Serializing entity graphs can trigger unexpected traversal and circular references. Avoid changing every relationship to EAGER as a performance workaround.",
+    "exercise": "Measure queries for a list of 20 parents, replace access pattern with projection, assert query count.",
+    "criteria": [
+      "Comparable output",
+      "Bounded queries",
+      "No unbounded join fan-out"
+    ],
+    "source": "https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html"
+  },
+  "sql-plan": {
+    "title": "Read query plans, not just indexes",
+    "topic": "indexes-explain",
+    "level": "Advanced",
+    "why": "A production database may choose a sequential scan even when an index exists. The plan depends on estimated cost and selectivity.",
+    "mechanism": "A B-tree helps equality, ranges and ordered access on appropriate columns. Composite key order matters. EXPLAIN shows estimated plans; EXPLAIN ANALYZE actually executes, so use read queries and test data. Compare estimated rows with actual, buffer hits and sorting.",
+    "example": "EXPLAIN (ANALYZE, BUFFERS)\nSELECT id FROM orders WHERE customer_id=42\nORDER BY created_at DESC LIMIT 20;",
+    "trap": "An index speeds certain reads at the cost of write amplification and storage. Never run an unsafe write ANALYZE on production just for inspection.",
+    "exercise": "Create fictional orders. Compare before and after an index on (customer_id, created_at DESC).",
+    "criteria": [
+      "Explain why chosen plan changes",
+      "Measure on representative data",
+      "Show write/storage trade-off"
+    ],
+    "source": "https://www.postgresql.org/docs/current/using-explain.html"
+  },
+  "sql-locks": {
+    "title": "Isolation, locks and inventory races",
+    "topic": "isolation-locks",
+    "level": "Advanced",
+    "why": "Two buyers may observe one available item. Without a database invariant they can both reserve it.",
+    "mechanism": "Read committed gives statement snapshots. A transaction around read-then-write does not automatically serialize competing readers. Lock the row with SELECT FOR UPDATE or use a conditional UPDATE with an affected-row check. Keep transactions short; consistent lock order helps avoid deadlocks.",
+    "example": "UPDATE inventory SET available=available-:qty\nWHERE id=:id AND available>=:qty;",
+    "trap": "A JVM synchronized block does not coordinate different application instances. Retrying deadlocks requires a bounded, idempotent transaction.",
+    "exercise": "Run the Spring order capstone test. Inspect the unique key and stock check; explain where the lock is acquired.",
+    "criteria": [
+      "No negative stock",
+      "No two committed effects for one key",
+      "Explain row lock lifetime"
+    ],
+    "source": "https://www.postgresql.org/docs/current/transaction-iso.html"
+  },
+  "event-outbox": {
+    "title": "Reliable events with an outbox",
+    "topic": "outbox-saga",
+    "level": "Advanced",
+    "why": "Writing to a database and sending a broker event are independent operations. A crash between them can leave missing or phantom events.",
+    "mechanism": "Write the business row and outbox event within one local transaction. A separate publisher reads pending rows, sends them and records progress. A crash after send before acknowledgment may duplicate delivery. Design consumers around durable event IDs, and monitor backlog age.",
+    "example": "BEGIN;\nINSERT INTO orders (...) VALUES (...);\nINSERT INTO outbox(event_id, payload) VALUES (...);\nCOMMIT;",
+    "trap": "An outbox does not guarantee exactly-once external effects. A consumer calling another service must make that effect idempotent too.",
+    "exercise": "Extend the order capstone with an outbox table and fake publisher. Simulate a crash after publish.",
+    "criteria": [
+      "Business/outbox commit together",
+      "Replay effect is deduplicated",
+      "Backlog has a measurable age"
+    ],
+    "source": "https://kafka.apache.org/documentation/"
+  },
+  "release-gates": {
+    "title": "Build reproducibility and release evidence",
+    "topic": "ci-quality-gates",
+    "level": "Intermediate",
+    "why": "A green compilation does not prove authorization, migration compatibility or runtime behavior. CI should preserve evidence at each boundary.",
+    "mechanism": "Pin toolchain versions and resolve dependencies reproducibly. Compile, run unit and integration checks, validate migration history on a disposable DB, then build the same versioned artifact to deploy. Record commit, artifact digest, tests and rollback plan.",
+    "example": "mvn -B verify\n# frontend\nnpm ci\nnpm run typecheck\nnpm run test:runtime\nnpm run build",
+    "trap": "Do not deploy a different local build after reviewing CI. A skipped integration step is not a successful integration test.",
+    "exercise": "Push a feature branch intentionally failing a test. Restore it and verify a clean CI run.",
+    "criteria": [
+      "Failure prevents merge",
+      "Evidence links commit to artifact",
+      "No secrets in logs"
+    ],
+    "source": "https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html"
+  },
+  "container-boundaries": {
+    "title": "Container networking and safe local environments",
+    "topic": "container-network",
+    "level": "Intermediate",
+    "why": "Docker Compose lets the frontend, backend and database share a project network without exposing every service on the host.",
+    "mechanism": "Service names resolve only within the Compose network. Host port publication maps host to container ports; two projects cannot bind the same host port. A container uses the internal database name and port, not the host mapping. Volumes persist across normal down/up.",
+    "example": "services:\n  postgres:\n    ports: [\"127.0.0.1:5434:5432\"]\n  backend:\n    environment:\n      DATABASE_URL: jdbc:postgresql://postgres:5432/academy",
+    "trap": "A successful curl on port 8080 may hit an older project. Never remove volumes to solve a port conflict unless their contents are intentionally disposable.",
+    "exercise": "List actual containers and port bindings. Start the order-platform capstone independently and compare service names.",
+    "criteria": [
+      "Health is checked at the intended port",
+      "Preserve both projects’ data",
+      "Explain host vs container port"
+    ],
+    "source": "https://docs.docker.com/compose/how-tos/networking/"
+  },
+  "resilience-cost": {
+    "title": "Cloud capacity under a hard budget",
+    "topic": "cloud-resilience-cost",
+    "level": "Advanced",
+    "why": "A free-tier deployment may cold start or hit request/database quotas. Unbounded retries and oversized pools can consume resources faster than traffic grows.",
+    "mechanism": "Estimate traffic, per-request work and downstream limits. Set request timeouts and a bounded queue; use rate limits, budget reservations and clear overload responses. Prefer static content and cache stable public material. Monitor database connections, error rates and p95.",
+    "example": "Peak 20 requests/s × mean 0.2 s ≈ 4 concurrent requests.\nA connection pool of 5 does not support 20 concurrent DB-heavy operations.",
+    "trap": "Average concurrency is not a tail-latency promise. Adding application instances also multiplies per-instance connection pools.",
+    "exercise": "Model 1, 10 and 30 requests/sec, then measure on a local environment.",
+    "criteria": [
+      "State assumptions",
+      "Bound downstream concurrency",
+      "Define overload and recovery signal"
+    ],
+    "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+  },
+  "design-tradeoffs": {
+    "title": "System design: requirements to measurable decisions",
+    "topic": "design-method",
+    "level": "Advanced",
+    "why": "A senior engineer must connect architecture choices to workload, failure modes and business constraints, not simply list technologies.",
+    "mechanism": "Start with use cases and explicit non-goals. Estimate read/write volume, payload size and retention. Define consistency and availability per operation. Draw data ownership, request flows and failure paths. Choose the smallest architecture satisfying targets, and use load evidence before adding complexity.",
+    "example": "Order flow: client -> API -> database\n                         -> event outbox -> worker\nReads may cache; stock reservations cannot use stale cache.",
+    "trap": "A distributed architecture increases operational cost and partial failures. CAP is about partition behavior, not a free choice of any two goals all the time.",
+    "exercise": "Design a course progress service supporting repeated completions, offline retry and export.",
+    "criteria": [
+      "Idempotent progress write",
+      "Explicit failure behavior",
+      "One SLO and one capacity estimate"
+    ],
+    "source": "https://sre.google/sre-book/service-level-objectives/"
+  },
+  "diagnostics": {
+    "title": "Production diagnostics without guesswork",
+    "topic": "production-diagnostics",
+    "level": "Advanced",
+    "why": "Incidents need correlated evidence: symptoms, metrics, traces and runtime data. Random restarts can hide the cause without solving it.",
+    "mechanism": "Check recent changes, scope and timeline. Use error rate, latency distribution, traffic and saturation. Compare thread samples, connection wait and GC signals. Make a reversible mitigation then confirm recovery; document causal evidence and uncertainty.",
+    "example": "jcmd <pid> Thread.print\njcmd <pid> JFR.start name=incident duration=60s filename=incident.jfr",
+    "trap": "Capture only authorized process diagnostics; heap dumps may contain sensitive data. High CPU and long request latency have different possible causes.",
+    "exercise": "Use the incident labs and induce contention in the local inventory project. Record one observed symptom, hypothesis and test.",
+    "criteria": [
+      "Distinguish evidence from inference",
+      "Recovery is measured",
+      "Record follow-up prevention"
+    ],
+    "source": "https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html"
+  },
+  "testing-contracts": {
+    "title": "Testing boundaries and real dependencies",
+    "topic": "integration-contract-tests",
+    "level": "Intermediate",
+    "why": "Mocks are fast but can miss SQL, transaction and serialization behaviors. A database-backed integration check gives evidence for the real state change.",
+    "mechanism": "Use unit tests for business invariants, integration tests for dependency boundaries, and a few end-to-end tests for important journeys. Test negative cases, duplicate requests and concurrency. Keep a disposable DB isolated from production; do not depend on test order or live service credentials.",
+    "example": "assertEquals(201, first.statusCode());\nassertEquals(200, replay.statusCode());\nassertEquals(1, countCommittedOrders());",
+    "trap": "Verifying a mocked JDBC call does not prove that a transaction committed or rolled back. Tests that assume a fresh production database are dangerous.",
+    "exercise": "Run both capstone API tests. Add one invalid request and one competing reservation.",
+    "criteria": [
+      "Assert response and durable rows",
+      "Use disposable state",
+      "No live vendor credits consumed"
+    ],
+    "source": "https://testcontainers.com/guides/"
+  },
+  "java-ecosystem": {
+    "title": "Choose a Java application ecosystem",
+    "topic": "java-basics",
+    "level": "Intermediate",
+    "why": "Java is used beyond backend services: desktop tooling, command-line programs, batch jobs, financial systems and Android-related development. Framework choice should be based on deployment and constraints.",
+    "mechanism": "Spring Boot integrates common enterprise service concerns. Jakarta EE defines standardized enterprise APIs; Quarkus and Micronaut offer different startup/build-time approaches. JavaFX is a separate desktop UI toolkit; Android uses its own SDK/runtime and compatibility rules. Java libraries can be reused where permitted by the target runtime.",
+    "example": "Compare one endpoint: controller -> validation -> service -> persistence.\nCompare packaging, startup, dependency injection, runtime and tests rather than syntax alone.",
+    "trap": "Do not assume all JDK APIs are available on Android or that native image compilation works without configuration.",
+    "exercise": "Build the same small endpoint in one alternate framework locally and measure startup and package size using the same hardware.",
+    "criteria": [
+      "Document JDK/framework versions",
+      "Compare like-for-like workload",
+      "Explain trade-offs; no invented winner"
+    ],
+    "source": "https://dev.java/learn/"
+  },
+  "jdk-next": {
+    "title": "Study a new JDK with release evidence",
+    "topic": "java-modules",
+    "level": "Advanced",
+    "why": "Version-aware learning distinguishes an approved feature from a proposal. Teams planning upgrades need reliable release-state and compatibility evidence.",
+    "mechanism": "Use the OpenJDK project page and individual JEP status. Separate permanent, preview, incubator and proposed features. Compile a focused sample against the exact installed build and flags; record runtime version, dependencies and tests. Use the existing Java 27 pathway, checking the official status of each feature before relying on it.",
+    "example": "java --version\njavac --release 21 Main.java\n# For preview examples follow the exact JDK/JEP instructions.",
+    "trap": "Never present a proposal as a shipped API or assume preview code is source-compatible in the next release.",
+    "exercise": "Pick one JEP from JDK 27’s project page. Record status, goal, sample behavior and migration caveat.",
+    "criteria": [
+      "Link primary JEP",
+      "State observed build and date",
+      "Mark proposals clearly"
+    ],
+    "source": "https://openjdk.org/projects/jdk/27/"
+  },
+  "secure-edges": {
+    "title": "Authentication, authorization and browser security",
+    "topic": "oauth-cors-csrf",
+    "level": "Advanced",
+    "why": "An educational app stores progress, notes, code and personal information. A successful login does not authorize every data operation.",
+    "mechanism": "Authenticate identity then check ownership and permissions server-side. OAuth redirect URIs must match provider settings. Browser CORS controls cross-origin access, not server authorization. Cookie-based state-changing requests require CSRF protections; bearer tokens must be protected against XSS and leaks.",
+    "example": "GET /api/v1/feedback\nAuthorization: Bearer <session token>\n# server queries only authenticated user_id",
+    "trap": "Do not trust a user ID from a request body or publish internal review queues. Render learner text as text, not unsanitized HTML.",
+    "exercise": "Use two test users and confirm one cannot read or delete the other’s record. Validate logout and expired session behavior.",
+    "criteria": [
+      "Anonymous denied for personal data",
+      "Cross-account access rejected",
+      "No secret in frontend bundle"
+    ],
+    "source": "https://owasp.org/www-project-application-security-verification-standard/"
+  },
+  "ai-evidence": {
+    "title": "AI-assisted Java study with verification",
+    "topic": "spring-testing",
+    "level": "Intermediate",
+    "why": "AI can propose Java examples, hints and tests, but it can invent APIs or diagnose the wrong version. A learning platform must preserve assessable evidence.",
+    "mechanism": "Provide minimal relevant context: exact JDK, observed error, lesson and learner question. Keep learner secrets out of prompts. Request a hypothesis and reproducible test, then compile and compare with official documentation. Treat output as untrusted content and never silently publish it.",
+    "example": "Prompt: Java 21, error is ...; explain likely cause, give a minimal reproduction and one verification test. Do not change unrelated code.",
+    "trap": "A plausible AI-generated answer is not a verified answer. Human approval and actual test output are separate evidence.",
+    "exercise": "Ask two providers to explain an exception, then verify with a tiny local JDK reproduction.",
+    "criteria": [
+      "Version and source cited",
+      "No proprietary code or secrets",
+      "Claim confirmed or corrected by test"
+    ],
+    "source": "https://dev.java/learn/"
+  },
+  "reactive-backpressure": {
+    "title": "Reactive Java and backpressure",
+    "topic": "spring-web-mvc",
+    "level": "Advanced",
+    "why": "Streaming servers and asynchronous pipelines can consume more events than their downstream can handle. Backpressure makes demand part of the contract.",
+    "mechanism": "Reactive Streams defines subscription demand: a subscriber requests items and a publisher must honor demand. Spring WebFlux uses non-blocking pipelines where dependencies support them. Blocking work on event-loop threads stalls other requests; use appropriate bounded schedulers or choose blocking MVC with virtual threads.",
+    "example": "Flow.Subscriber<String> subscriber = ...;\n// In onSubscribe: request(1). In onNext: process then request(1).",
+    "trap": "Using reactive operators around blocking JDBC does not turn the driver into non-blocking I/O. Unbounded buffering hides overload until memory pressure.",
+    "exercise": "Compare a bounded Flow subscriber with a consumer that requests unlimited items on a controlled source.",
+    "criteria": [
+      "Explain demand and cancellation",
+      "Measure queue size",
+      "Identify blocking boundaries"
+    ],
+    "source": "https://docs.spring.io/spring-framework/reference/web/webflux.html"
+  },
+  "graphql-contract": {
+    "title": "GraphQL contract and resolver costs",
+    "topic": "rest-resource-design",
+    "level": "Intermediate",
+    "why": "Clients may need different fields from related resources. GraphQL exposes a typed query schema instead of many custom endpoint shapes.",
+    "mechanism": "A schema defines types and fields. Resolvers translate requested fields to application work; batch and cache related fetches within one request. Enforce the same authorization per field/resource as REST, bound query depth/complexity and pagination. Compare partial error semantics with HTTP status.",
+    "example": "type Order { id: ID!, status: String!, customer: Customer }\ntype Query { order(id: ID!): Order }",
+    "trap": "A single HTTP request can trigger unbounded backend queries. Query complexity and data authorization must be enforced independently of transport.",
+    "exercise": "Sketch an order query with customer names and estimate resolver queries for 50 orders.",
+    "criteria": [
+      "Define a bounded list",
+      "Explain batch loading",
+      "Check authorization on nested customer field"
+    ],
+    "source": "https://graphql.org/learn/"
+  },
+  "redis-cache": {
+    "title": "Redis and cache consistency",
+    "topic": "cache-strategies",
+    "level": "Advanced",
+    "why": "Caching read-heavy catalog data reduces database demand but can return stale values after business changes.",
+    "mechanism": "Cache-aside checks Redis, loads from DB on miss, and writes a bounded TTL. Define invalidation after commit; an update and invalidation are not one atomic transaction. Avoid using cache for correctness-critical counts. Protect against stampedes with coalesced request loading, randomized TTL and bounded fallback.",
+    "example": "GET course:21:catalog\nSET course:21:catalog \"<serialized data>\" EX 300\nDEL course:21:catalog",
+    "trap": "An eviction or Redis outage must not become an unbounded database retry loop. Do not cache personalized data under a shared key.",
+    "exercise": "Run a local cache experiment with fictional data; simulate miss, expiry and stale read.",
+    "criteria": [
+      "Show hit/miss counts",
+      "Explain TTL and freshness",
+      "Bound database fallbacks"
+    ],
+    "source": "https://redis.io/docs/latest/"
+  },
+  "benchmark-jmh": {
+    "title": "Microbenchmarking Java without false confidence",
+    "topic": "tracing-profiling",
+    "level": "Advanced",
+    "why": "JIT optimizations, warm-up, dead-code elimination and allocation can distort tiny manually timed benchmarks.",
+    "mechanism": "Use JMH with forks, warm-up and measurement iterations. Return computed results or consume them so the compiler cannot discard all work. Parameterize representative input sizes; keep setup outside timed operations when appropriate. Compare distributions on the same environment. Microbenchmarks complement, not replace, service load tests.",
+    "example": "@Benchmark public int lookup() { return data.get(key); }\n// Configure forks, warm-up, measurement and parameters in a JMH project.",
+    "trap": "One System.nanoTime loop can measure compilation or dead code instead of the method. Do not convert a microbenchmark result into service p95 claims.",
+    "exercise": "Compare ArrayList search and HashSet lookup for representative sizes using JMH.",
+    "criteria": [
+      "Use warm-up and forks",
+      "Report allocation and variance",
+      "Describe cost of building each structure"
+    ],
+    "source": "https://openjdk.org/projects/code-tools/jmh/"
+  },
+  "javafx-desktop": {
+    "title": "Desktop Java: event thread and task lifecycle",
+    "topic": "threads",
+    "level": "Intermediate",
+    "why": "Desktop applications often need responsive UI while files or network operations take time. JavaFX is a separate toolkit that uses its own UI thread and observable properties.",
+    "mechanism": "Scene graph state belongs on the JavaFX application thread. Run blocking work in a Task or worker executor, then apply results to UI state on the designated thread. Keep view state separate from service and storage code. Add keyboard focus and accessible labels to controls.",
+    "example": "Task<List<String>> load = new Task<>() {\n  protected List<String> call() throws Exception { return Files.readAllLines(path); }\n};\nload.setOnSucceeded(e -> list.getItems().setAll(load.getValue()));",
+    "trap": "Blocking the UI thread freezes interactions. Updating scene graph nodes from arbitrary worker threads is unsafe. JavaFX modules must match the deployed runtime.",
+    "exercise": "Build a small ledger viewer using JavaFX; load a file asynchronously and show failure state.",
+    "criteria": [
+      "UI stays responsive",
+      "Errors appear without losing data",
+      "Document JavaFX dependencies"
+    ],
+    "source": "https://openjfx.io/openjfx-docs/"
+  },
+  "android-interop": {
+    "title": "Android Java interoperability and app lifecycle",
+    "topic": "java-basics",
+    "level": "Intermediate",
+    "why": "Existing Java code is common in Android projects, even when new UI code uses Kotlin. Android is not the desktop Java runtime.",
+    "mechanism": "Use Android SDK APIs, lifecycle-aware state and background execution patterns. Separate pure Java domain logic from UI, Android storage and network adapters. Confirm API levels, Gradle toolchain and desugaring support rather than assuming Java SE feature parity. Avoid keeping Activity references in long-lived static objects.",
+    "example": "// Put validation in a plain Java class with unit tests.\n// Let Android lifecycle-aware components invoke it and render results.",
+    "trap": "A long-lived callback can retain a destroyed Activity. Java version accepted by the compiler does not imply every Java SE library exists on the Android device.",
+    "exercise": "Place ledger validation in a pure Java module and call from a simple local Android screen.",
+    "criteria": [
+      "Pure logic tests run independently",
+      "Configuration change preserves intended state",
+      "Declare supported API levels"
+    ],
+    "source": "https://developer.android.com/studio/write/java8-support"
+  },
+  "batch-checkpoints": {
+    "title": "Batch processing and restartable steps",
+    "topic": "file-io",
+    "level": "Advanced",
+    "why": "Large nightly imports need restartability because files, databases and processes may fail midway. Reprocessing input can duplicate records.",
+    "mechanism": "A batch job groups steps and processes data in bounded chunks. A checkpoint records progress at a committed boundary. Use an idempotent record key, stable ordering and durable checkpoint semantics. Separate transient retries from invalid data quarantine and publish operational totals.",
+    "example": "read chunk -> validate -> write transactionally -> checkpoint\nOn failure: restart from last committed checkpoint.",
+    "trap": "A checkpoint recorded before the data commit can skip records; one recorded after a non-idempotent external effect can duplicate them during restart.",
+    "exercise": "Process 100 fictional ledger rows in chunks of 10, abort after 35, restart and inspect exact totals.",
+    "criteria": [
+      "No missing or duplicated committed records",
+      "Invalid rows are reported",
+      "Recovery is repeatable"
+    ],
+    "source": "https://docs.spring.io/spring-batch/reference/"
+  },
+  "linux-processes": {
+    "title": "Linux commands for Java service diagnosis",
+    "topic": "deployment-strategies",
+    "level": "Intermediate",
+    "why": "Developers deploying Java services need to distinguish a failed process, socket, filesystem issue and upstream connectivity failure.",
+    "mechanism": "Inspect the service status and logs first, identify the process and listening port, then check local and upstream health. Linux cgroups and process limits can differ from host totals. Use least privilege and avoid piping secret environment variables to shared terminals. Commands vary between Linux and macOS.",
+    "example": "ps -ef | grep java\nss -ltn\ncurl -fsS http://127.0.0.1:8080/actuator/health\n# For Docker: docker compose ps -a; docker compose logs backend",
+    "trap": "Do not kill or remove a database because an app did not start. A successful curl can target a different process bound to the same port.",
+    "exercise": "Start a separate local Compose project using nonconflicting ports, then trace service failure after stopping only its database.",
+    "criteria": [
+      "Identify correct project and log",
+      "Explain failed DNS or connection",
+      "Restore without removing volumes"
+    ],
+    "source": "https://docs.docker.com/compose/"
+  },
+  "terraform-plan": {
+    "title": "Infrastructure as code and change plans",
+    "topic": "iam-networking",
+    "level": "Advanced",
+    "why": "Infrastructure changes should be reviewable like code. A declarative plan helps identify changes before applying them.",
+    "mechanism": "Terraform describes desired resources, providers reconcile state against declared configuration, and plan previews proposed changes. State may contain sensitive values and needs protected access. Review replacements and deletions carefully, separate environments, and avoid importing unmanaged production resources casually.",
+    "example": "terraform init\nterraform fmt -check\nterraform validate\nterraform plan\n# Review plan; do not apply without authorization.",
+    "trap": "A plan is not a full safety guarantee; provider-side changes and drift can alter effects. Secrets can be present in state, output and plans.",
+    "exercise": "Create a local-only practice configuration with a local provider or read-only plan. Explain environment separation and review rollback.",
+    "criteria": [
+      "No paid resources provisioned",
+      "State and credentials not committed",
+      "Review destructive proposed changes"
+    ],
+    "source": "https://developer.hashicorp.com/terraform/tutorials"
+  },
+  "cloud-portability": {
+    "title": "Map cloud services across providers",
+    "topic": "aws-foundations",
+    "level": "Intermediate",
+    "why": "Engineering concepts survive provider changes even when product names, IAM models and pricing differ. Java services should make dependencies explicit.",
+    "mechanism": "Map deployment to compute/container services, PostgreSQL to managed relational data, queues to messaging, and metrics to observability. AWS, Azure and Google Cloud each provide these capabilities with different operational and identity semantics. Define private networking, service identity, backups, budget and region requirements before choosing.",
+    "example": "API container -> managed PostgreSQL\n               -> queue\n               -> monitoring\nUse environment settings and managed identity where supported.",
+    "trap": "A provider equivalence diagram does not imply identical failover, limits or cost. Free tiers can change; check exact current pricing before creating resources.",
+    "exercise": "Document two deployment architectures for the order capstone without provisioning anything.",
+    "criteria": [
+      "Compare network and identity",
+      "Explain database backup and failure",
+      "Estimate costs from current official provider calculators"
+    ],
+    "source": "https://cloud.google.com/architecture/framework"
+  },
+  "native-interfaces": {
+    "title": "Java native boundaries and foreign memory",
+    "topic": "class-loading",
+    "level": "Advanced",
+    "why": "Some Java applications integrate native libraries for hardware, databases or high-performance computation. Native calls introduce lifetime and safety concerns not covered by ordinary Java references.",
+    "mechanism": "JNI is the traditional native interoperability mechanism. The Foreign Function & Memory API became final in Java 22; earlier JDKs had preview/incubator APIs. Native memory ownership and lifetimes must be explicit, and ABI signatures must match exactly. Test on each target architecture.",
+    "example": "// Java 22+ example outline, not a Java 21 executable:\n// try (Arena arena = Arena.ofConfined()) { MemorySegment s = arena.allocate(8); }",
+    "trap": "Native memory can be accessed outside JVM heap accounting. Never assume native library binary compatibility across ARM64 and x86_64.",
+    "exercise": "Read the official JEP, compare Java 21 preview limitations against the Java 22 final API, and document allocation ownership.",
+    "criteria": [
+      "State exact target JDK",
+      "Explain arena lifetime",
+      "Avoid unsafe native calls in a shared runner"
+    ],
+    "source": "https://openjdk.org/jeps/454"
+  },
+  "java26-study": {
+    "title": "Java 26 transition reading guide",
+    "topic": "java-modules",
+    "level": "Advanced",
+    "why": "Non-LTS updates matter for teams evaluating new features between longer-lived release baselines. Java 26 belongs in the upgrade story even when a full edition course is not yet independently validated.",
+    "mechanism": "Open the JDK 26 project page and review its feature list. For each feature, distinguish permanent, preview, incubator or experimental status; capture its JEP and flags. Run compatibility tests on the actual target distribution; review build tools, dependencies and JVM options. Do not assume a Java 27 feature was present in 26.",
+    "example": "java --version\n# On the actual JDK 26 installation, compile the documented example\n# with the release and preview options required by the specific JEP.",
+    "trap": "Do not label a feature released without primary evidence, or claim a course/runtime is verified when it is not configured.",
+    "exercise": "Create a before/after compatibility matrix from Java 25 to 26 to 27 using official references and actual installed builds.",
+    "criteria": [
+      "Record exact build and feature status",
+      "Include source/JEP and test result",
+      "Compare supported implementation, not just syntax"
+    ],
+    "source": "https://openjdk.org/projects/jdk/26/"
+  }
+}
