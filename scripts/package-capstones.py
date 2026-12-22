@@ -14,4 +14,4 @@ for directory in sorted((root/'projects').iterdir()):
     target=root/'public/projects'/f'{directory.name}.zip'
     if '--check' in sys.argv: assert target.read_bytes()==buffer.getvalue(),target
     else:target.write_bytes(buffer.getvalue())
-print('PASS 3 standalone capstone archives')
+print('PASS 4 standalone capstone archives')

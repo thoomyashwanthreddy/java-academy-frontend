@@ -1,6 +1,6 @@
-# Java Brew 7.0.1 — V7 consolidated release
+# Java Brew 7.1.0 — stabilization release candidate
 
-**Start here:** [JAVA_BREW_V7_0_1_DEPLOYMENT.md](JAVA_BREW_V7_0_1_DEPLOYMENT.md). Current release adds 38 applied masterclasses, 3 source capstones, 18 independently tested new Java problems, private feedback, curriculum approvals and safer shared execution budgets. Keep existing learner data; V21 and V22 are additive. Actual CI and staging gates are required before production. Previous release notes below are historical.
+**Start here:** [JAVA_BREW_V7_1_DEPLOYMENT.md](JAVA_BREW_V7_1_DEPLOYMENT.md), [JAVA_BREW_V7_1_TEST_REPORT.md](JAVA_BREW_V7_1_TEST_REPORT.md). V23 and V24 are additive; V1–V22 are unchanged. Complete CI and staging before deploying. No production changes are included. Previous notes below are historical.
 
 # Java Brew — frontend 6.2.0
 React / Next.js, public connected learning interface and existing full learner workspace. Repository name remains java-academy-frontend.

@@ -27,6 +27,7 @@ jobs:
           npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/java-brew-frontend.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS localhost:3000 >/dev/null && break; sleep 1; done
           curl -fsS localhost:3000 >/dev/null
+          python3 scripts/v71_http_check.py http://127.0.0.1:3000
           npm run test:e2e
       - if: failure()
         run: cat /tmp/java-brew-frontend.log || true
@@ -52,6 +53,7 @@ jobs:
           java-version: '21'
       - run: java projects/expense-ledger/Ledger.java --test
       - run: python3 projects/inventory-api/test.py
+      - run: python3 projects/traffic-gate/test.py
       - name: Spring Boot capstone integration
         working-directory: projects/order-platform
         run: |
