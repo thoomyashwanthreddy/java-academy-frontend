@@ -335,3 +335,59 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 @keyframes classroom-swap{from{transform:translateX(calc(var(--shift) * (100% + 5px)))}to{transform:translateX(0)}}
 .classroom-bar-column.moving{animation:classroom-swap .34s ease-out}
 .classroom-active-edge{stroke:var(--lesson-active)!important;stroke-width:3;opacity:1!important}
+
+/* Structured curriculum: a real learning sequence rather than a flat card pile. */
+.curriculum-overview{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin:20px 0;color:var(--text)}
+.curriculum-overview p{margin:0}
+.curriculum-sections{display:grid;gap:14px;margin-bottom:24px}
+.curriculum-section{border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.curriculum-section summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:17px 20px;list-style:none}
+.curriculum-section summary::-webkit-details-marker,.curriculum-sidebar-group summary::-webkit-details-marker{display:none}
+.curriculum-section summary::before,.curriculum-sidebar-group summary::before{content:"›";color:var(--accent);font-weight:800;font-size:20px;transition:transform .18s}
+.curriculum-section[open] summary::before,.curriculum-sidebar-group[open] summary::before{transform:rotate(90deg)}
+.curriculum-section summary h2{font-size:18px;margin:0;flex:1}.curriculum-section summary .small{white-space:nowrap}
+.curriculum-topic-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.curriculum-topic{display:grid;grid-template-columns:40px minmax(0,1fr) 28px;align-items:center;text-align:left;gap:12px;padding:15px 20px;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);cursor:pointer}
+.curriculum-topic:last-child{border-bottom:0}.curriculum-topic:hover,.curriculum-topic:focus-visible{background:var(--surface2)}
+.curriculum-topic-index{color:var(--muted);font:600 12px ui-monospace,monospace}
+.curriculum-topic-content{display:grid;gap:4px;min-width:0}.curriculum-topic-content strong{font-size:15px}.curriculum-topic-content>span{color:var(--muted);line-height:1.5;font-size:13px}.curriculum-topic-content small{color:var(--muted);font-size:11px;text-transform:capitalize}
+.curriculum-topic-arrow{color:var(--accent);justify-self:end}
+.curriculum-sidebar-group{border-bottom:1px solid var(--line);padding:6px 0}
+.curriculum-sidebar-group summary{display:flex;align-items:center;gap:7px;cursor:pointer;padding:7px 2px;color:var(--text);font-size:12px;font-weight:650;list-style:none}
+.curriculum-sidebar-group summary small{margin-left:auto;color:var(--muted)}
+.curriculum-sidebar-group button{padding-left:18px}
+.brew-dsa-chapter summary h2{font-size:16px}.brew-dsa-topic-list{align-items:stretch}
+/* Scene diagrams are deliberately original, with state-aware vector wiring and physical-looking data blocks. */
+.diagram-viewport{width:100%;min-width:0;max-width:100%;overflow-x:auto;border-radius:12px;scrollbar-width:thin;background:color-mix(in srgb,var(--surface) 88%,var(--lesson-cool))}
+.diagram-viewport:focus-visible{outline:2px solid var(--lesson-active);outline-offset:2px}
+.diagram-canvas{display:block;width:100%;height:auto;min-width:460px;max-width:none;overflow:visible;font-family:inherit}
+.diagram-grid-dot{fill:var(--muted);opacity:.22}
+.diagram-boundary{fill:color-mix(in srgb,var(--lesson-cool) 4%,var(--surface));stroke:var(--line);stroke-width:1.4;stroke-dasharray:5 5}
+.diagram-label,.diagram-node-label{fill:var(--text);font-size:14px;font-weight:700}
+.diagram-small,.diagram-wire-label{fill:var(--muted);font-size:11px;font-weight:500}
+.diagram-zone-label{font-size:12px;fill:var(--lesson-cool);font-weight:700}
+.diagram-tiny{font-size:11px;fill:var(--text);font-family:ui-monospace,monospace}
+.diagram-pointer{fill:var(--lesson-active);font-size:11px;font-weight:750}
+.diagram-face{fill:var(--surface);stroke:var(--lesson-cool);stroke-opacity:.65;stroke-width:1.5}
+.diagram-depth{fill:color-mix(in srgb,var(--lesson-cool) 17%,var(--surface2));stroke:var(--lesson-cool);stroke-opacity:.5;stroke-width:1.1}
+.diagram-block.active .diagram-face,.diagram-sort-bar.active .diagram-face,.diagram-data.active{stroke:var(--lesson-active);stroke-width:2.5;fill:color-mix(in srgb,var(--lesson-active) 16%,var(--surface))}
+.diagram-block.confirmed .diagram-face,.diagram-sort-bar.confirmed .diagram-face{stroke:var(--lesson-ok);fill:color-mix(in srgb,var(--lesson-ok) 13%,var(--surface))}
+.diagram-block.active .diagram-depth,.diagram-sort-bar.active .diagram-depth{fill:color-mix(in srgb,var(--lesson-active) 35%,var(--surface))}
+.diagram-block.confirmed .diagram-depth,.diagram-sort-bar.confirmed .diagram-depth{fill:color-mix(in srgb,var(--lesson-ok) 25%,var(--surface))}
+.diagram-block.excluded .diagram-face,.diagram-sort-bar.excluded .diagram-face{stroke-dasharray:4 4;opacity:.45}
+.diagram-block.excluded text,.diagram-sort-bar.excluded text{fill:var(--muted)}
+.diagram-block.error .diagram-face{stroke:#dc7777;fill:color-mix(in srgb,#dc7777 13%,var(--surface))}
+.diagram-connector{fill:none;stroke:var(--lesson-cool);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.diagram-wire.pending .diagram-connector{stroke:var(--muted);stroke-dasharray:4 6;opacity:.6}
+.diagram-wire.active .diagram-connector{stroke:var(--lesson-active);stroke-width:2.4;stroke-dasharray:10 4;animation:diagram-flow .85s linear infinite}
+.diagram-wire.error .diagram-connector{stroke:#dc7777;stroke-dasharray:4 5}
+@keyframes diagram-flow{to{stroke-dashoffset:-28}}
+.diagram-axis{fill:none;stroke:var(--muted);stroke-width:1.1}
+.diagram-window{fill:color-mix(in srgb,var(--lesson-active) 12%,transparent);stroke:var(--lesson-active);stroke-width:1.5;stroke-dasharray:5 3}
+.diagram-data{fill:var(--surface);stroke:var(--lesson-cool);stroke-width:1.2}
+.diagram-canvas .classroom-wire-branch,.diagram-canvas .classroom-repo,.diagram-canvas .classroom-bar-column{display:inline;max-width:none}
+.classroom-di:has(.diagram-viewport){display:block;padding:0;background:none;border:0}
+.classroom-scene:has(.diagram-viewport){padding:10px;min-height:260px}
+.classroom-workbench .classroom-body,.classroom-workbench .classroom-main,.classroom-workbench .classroom-scene,.classroom-engine{min-width:0;max-width:100%}
+@media(max-width:680px){.curriculum-section summary{padding:12px}.curriculum-section summary h2{font-size:15px}.curriculum-topic{padding:12px;grid-template-columns:26px minmax(0,1fr) 22px;gap:8px}.diagram-viewport{border:1px solid var(--line)}.classroom-scene:has(.diagram-viewport){min-height:0;padding:6px}}
+@media(prefers-reduced-motion:reduce){.diagram-wire.active .diagram-connector{animation:none}}

@@ -158,12 +158,34 @@ for(const id of run('foundationIds')){nav('foundation/'+id);act('lesson-tab',{ta
 nav('lesson/21/spring-di');act('lesson-tab',{tab:'visual'});has(root.innerHTML,'classroom-di');has(root.innerHTML,'Spring ApplicationContext');has(run('sourceStep(currentVisual())'),'order service');
 nodes.get('#lab-values').value='3';nodes.get('#lab-param').value='0';act('eng-build');act('diagram-next');has(root.innerHTML,'Repository missing');has(run('sourceStep(currentVisual())'),'fails to initialize');assert.equal(run('currentVisual().trace.result'),false);
 nodes.get('#lab-param').value='1';act('eng-build');run('step=currentVisual().stages.length-1;render()');assert.equal((root.innerHTML.match(/classroom-wire-branch wired/g)||[]).length,3);has(run('sourceStep(currentVisual())'),'All 3');
-for(const [id,marker] of [['bubble','classroom-bars'],['binary','classroom-array'],['window-fixed','classroom-array'],['matrix','classroom-matrix'],['edit-distance','classroom-dp-table'],['bst','Binary search tree'],['graph-bfs','classroom-graph'],['stack','classroom-stack'],['queue','classroom-queue'],['linked-list','classroom-chain'],['bits','classroom-bit-display'],['intervals','classroom-intervals']]){
+for(const [id,marker] of [['bubble','diagram-sort-bar'],['binary','classroom-array'],['window-fixed','classroom-array'],['matrix','classroom-matrix'],['edit-distance','classroom-dp-table'],['bst','Binary search tree'],['graph-bfs','classroom-graph'],['stack','classroom-stack'],['queue','classroom-queue'],['linked-list','classroom-chain'],['bits','classroom-bit-display'],['intervals','classroom-intervals']]){
  nav('dsa-topic/'+id);has(root.innerHTML,marker);has(root.innerHTML,'Teacher’s explanation');
 }
 nav('dsa-topic/strings');has(root.innerHTML,'␣');nav('dsa-topic/graph-bfs');has(root.innerHTML,'Current distance estimates');
 const dp=extra('edit-distance','kitten','sitting');assert.equal(dp.states.at(-1).matrix.at(-1).at(-1),3);
 const sourceCss=require('node:fs').readFileSync('public/academy-v6/academy.css','utf8');has(sourceCss,'last-child:nth-child(odd){grid-column:1/-1}');
 pass('v7.2.2 classroom entry points, DI success/failure, distinct DSA layouts, DP snapshot, space and odd-grid fix');
+// v7.2.3: ordered sections retain the canonical curriculum and all edition restrictions.
+for(const m of guest.MODULES){
+ const ids=run('JSON.stringify(MODULES.find(m=>m.id==='+JSON.stringify(m.id)+').topics.map(t=>t.id))');
+ assert.deepEqual(JSON.parse(ids).sort(),m.topics.map(t=>t.id).sort(),m.id);
+ for(const v of [8,11,17,21,25,27]){
+  const groups=JSON.parse(run('JSON.stringify(moduleGroups(MODULES.find(m=>m.id==='+JSON.stringify(m.id)+'),'+v+'))'));
+  assert(groups.every(g=>g.title!=='Additional topics'),m.id);
+  const actual=groups.flatMap(g=>g.topics.map(t=>t.id));
+  assert.equal(new Set(actual).size,actual.length,m.id);
+  assert.deepEqual(actual.sort(),m.topics.filter(t=>t.min<=v).map(t=>t.id).sort(),m.id+' '+v);
+ }
+}
+eq('DSA_UNITS.length',14);eq('new Set(DSA_UNITS.flatMap(([, ,rows])=>rows.map(r=>r[0]))).size',84);
+eq('moduleGroups(MODULES.find(m=>m.id==="system-design"),21).length',7);
+nav('module/21/core-java');has(root.innerHTML,'Language essentials');has(root.innerHTML,'Generics and collections');assert(root.innerHTML.indexOf('Language essentials')<root.innerHTML.indexOf('Object-oriented design'));
+nav('lesson/21/java-basics');has(root.innerHTML,'curriculum-sidebar-group');has(root.innerHTML,'aria-current="page"');has(run('lessonNeighbors()'),'lesson/21/java-types');
+for(const [dest,marker] of [['foundation/gc','ROOT REFERENCES'],['foundation/bytecode','Source to execution'],['lesson/21/spring-di','Spring dependency wiring'],['lesson/21/spring-security','Authentication and authorization'],['lesson/21/streams-lambdas','Stream pipeline']]){
+ nav(dest);act('lesson-tab',{tab:'visual'});assert(root.innerHTML.includes('diagram-canvas'),dest);has(root.innerHTML,marker);
+}
+nav('dsa-topic/binary');has(root.innerHTML,'Indexed array with operation pointers');act('diagram-next');has(root.innerHTML,'diagram-pointer');
+nav('dsa-topic/bubble');has(root.innerHTML,'Sorting values by position');
+pass('v7.2.3 curriculum coverage, edition ordering, next lesson and topology-based diagrams');
 console.log('ALL '+tests+' release runtime test groups passed (mock HTTP/DOM; not live backend or browser verification).');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -61,10 +61,10 @@ test('Java 27 and compact narrated visuals', async ({page}) => {
   await page.getByRole('tab',{name:'Visual explorer'}).click();
   await expect(page.locator('.bespoke-scene .actor')).toHaveCount(3);
   await expect(page.locator('.v62-player')).toBeVisible();
-  await expect(page.locator('.v62-caption')).toContainText('Arrange the stub');
-  await page.getByRole('button',{name:'Next step'}).click();
-  await expect(page.locator('.v62-caption')).toContainText('Invoke the service');
-  await expect(page.locator('.v62-transcript')).toBeVisible();
+  await expect(page.locator('.brew-dsa-note')).toContainText('Arrange the stub');
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await expect(page.locator('.brew-dsa-note')).toContainText('Invoke the service');
+  await expect(page.locator('.brew-dsa-transcript')).toBeVisible();
 });
 test('guest assessment uses server-scored feedback', async ({page}) => {
   await page.route('**/public/knowledge-check/mockito-doubles', async route => {

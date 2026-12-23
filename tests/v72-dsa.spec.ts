@@ -71,3 +71,45 @@ test('classroom diagrams: DI wiring, missing dependency, sorting, DP table and n
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
 });
+
+test('ordered curriculum sections, edition filters, DSA chapters and exact return',async({page})=>{
+ await page.route('**/api/v1/**',r=>r.fulfill({json:r.request().url().endsWith('/auth/v6/providers')?{google:true,github:true,emailRegistration:true}:[],headers:{'access-control-allow-origin':'*'}}));
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/#module/21/system-design');
+ await expect(page.locator('.curriculum-section')).toHaveCount(7);
+ await expect(page.locator('.curriculum-section').first()).toContainText('Design process and capacity');
+ const group=page.locator('.curriculum-section').nth(1);
+ await group.locator('summary').click();
+ await expect(group).toHaveAttribute('open','');
+ await group.locator('[data-route]').first().click();
+ await expect(page.locator('.curriculum-sidebar-group[open] [aria-current="page"]')).toBeVisible();
+ await page.locator('[data-action=nav-back]').click();
+ await expect(page.locator('.curriculum-section').nth(1)).toHaveAttribute('open','');
+ await page.goto('/#module/8/core-java');
+ await expect(page.locator('.curriculum-section').first()).toContainText('Language essentials');
+ await expect(page.locator('[data-route="lesson/8/java-basics"]')).toBeVisible();
+ await expect(page.locator('[data-route="lesson/8/java-types"]')).toBeVisible();
+ await expect(page.locator('[data-route="lesson/8/java27-structured-concurrency"]')).toHaveCount(0);
+ await page.goto('/#dsa');
+ await expect(page.locator('.brew-dsa-chapter')).toHaveCount(14);
+ const ids=await page.locator('.brew-dsa-topic[data-route]').evaluateAll(els=>els.map(e=>e.getAttribute('data-route')));
+ expect(ids.length).toBe(84);expect(new Set(ids).size).toBe(84);
+ expect(errors).toEqual([]);
+});
+
+test('diagrammatic traces: pointer positions and GC graph change on input',async({page})=>{
+ await page.route('**/api/v1/**',r=>r.fulfill({json:r.request().url().endsWith('/auth/v6/providers')?{google:true,github:true,emailRegistration:true}:[],headers:{'access-control-allow-origin':'*'}}));
+ await page.goto('/#dsa-topic/binary');
+ await expect(page.locator('.diagram-canvas')).toBeVisible();
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page.locator('.diagram-pointer').first()).toBeVisible();
+ await page.goto('/#foundation/gc');
+ await page.getByRole('tab',{name:'Visual explorer'}).click();
+ await expect(page.locator('.diagram-canvas')).toContainText('ROOT REFERENCES');
+ await page.locator('#lab-values').fill('3');await page.locator('#lab-param').fill('3');
+ await page.getByRole('button',{name:'Build model'}).click();
+ for(let i=0;i<4;i++)await page.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page.locator('.diagram-canvas')).toContainText('Reclaimed');
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
+});
