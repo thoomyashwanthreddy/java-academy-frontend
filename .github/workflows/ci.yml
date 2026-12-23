@@ -59,6 +59,12 @@ jobs:
         run: |
           mvn -B package
           java -jar target/order-platform-1.0.0.jar > /tmp/capstone.log 2>&1 &
+          # Wait for both the HTTP listener and the database-backed actuator health.
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 3 http://127.0.0.1:9092/actuator/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS --max-time 5 http://127.0.0.1:9092/actuator/health
           python3 test.py
       - if: failure()
         run: cat /tmp/capstone.log || true

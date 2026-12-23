@@ -1,13 +1,13 @@
 {
   "name": "java-academy-frontend",
-  "version": "7.1.0",
+  "version": "7.2.3",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test tests/v61.spec.ts tests/v71.spec.ts",
+    "test:e2e": "playwright test tests/v61.spec.ts tests/v71.spec.ts tests/v72-dsa.spec.ts",
     "predev": "node scripts/prepare-monaco.mjs",
     "prebuild": "node scripts/prepare-monaco.mjs",
     "test:e2e:legacy": "playwright test tests/live.spec.ts tests/v3.spec.ts tests/v4.spec.ts tests/v52.spec.ts",
