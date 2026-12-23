@@ -187,5 +187,19 @@ for(const [dest,marker] of [['foundation/gc','ROOT REFERENCES'],['foundation/byt
 nav('dsa-topic/binary');has(root.innerHTML,'Indexed array with operation pointers');act('diagram-next');has(root.innerHTML,'diagram-pointer');
 nav('dsa-topic/bubble');has(root.innerHTML,'Sorting values by position');
 pass('v7.2.3 curriculum coverage, edition ordering, next lesson and topology-based diagrams');
+// v7.3 curriculum coverage, graph and compatibility integrity.
+eq('Object.keys(ROADMAP_TRACKS).length',12);
+eq('new Set(ROADMAP_STAGES.flatMap(x=>x[2])).size',12);
+eq('Object.values(ROADMAP_TRACKS).flatMap(t=>t.modules||[]).length',13);
+assert(run('Object.values(ROADMAP_TRACKS).every(t=>t.requires.every(r=>Object.hasOwn(ROADMAP_TRACKS,r)))'));
+assert(run('Object.keys(ROADMAP_TRACKS).every(k=>trackTopicRoutes(k).every(valid))'));
+assert(run('Object.values(ROADMAP_TRACKS).every(t=>(t.links||[]).every(l=>valid(l[1])))'));
+assert(run('Object.keys(CATALOG).every(id=>valid(topicRoute(id)))'));
+for(const k of run('Object.keys(ROADMAP_TRACKS)')){nav('track/'+k);has(root.innerHTML,'How this connects to Java');assert(!auth.open)}
+for(const e of [8,11,17,21,25,27]){nav('course/'+e);assert(!root.innerHTML.includes('data-route="module/'));assert(!auth.open)}
+nav('course/21');has(root.innerHTML,'Virtual threads');assert(!root.innerHTML.includes('data-route="lesson/21/spring-di"'));
+nav('lesson/8/generics-enums-records');has(root.innerHTML,'record example requires Java 16');
+nav('roadmaps');has(root.innerHTML,'Your Java engineering roadmap');
+pass('v7.3 12 roadmap tracks, 13 modules, existing topic links, public access and release isolation');
 console.log('ALL '+tests+' release runtime test groups passed (mock HTTP/DOM; not live backend or browser verification).');
 })().catch(e=>{console.error(e);process.exitCode=1});
